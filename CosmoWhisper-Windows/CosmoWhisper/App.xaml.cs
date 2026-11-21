@@ -66,7 +66,7 @@ public partial class App : System.Windows.Application
 
         // Instantiate DashboardWindow in background to register it
         var dashboardWindow = ServiceLocator.GetService<DashboardWindow>();
-        WidgetWindow._dashboard = dashboardWindow;
+        WidgetWindow.AttachDashboard(dashboardWindow);
 
         // Auto-show Dashboard on First-Run / Unauthenticated boot, OR in Dev Mode
         // This ensures new users are welcomed with full setup, microphone calibration, and hotkey tips
@@ -75,9 +75,7 @@ public partial class App : System.Windows.Application
 
         if (isFirstRunOrUnauth || isDevMode)
         {
-            dashboardWindow.Show();
-            dashboardWindow.Activate();
-            dashboardWindow.WindowState = WindowState.Normal;
+            dashboardWindow.ShowAndFocus(widgetWindow);
         }
 
         // 5. Start Support Ticket Monitoring (Dev Mode only — avoid polling admin endpoints on customer machines)
@@ -138,21 +136,17 @@ public partial class App : System.Windows.Application
                 var widget = Windows.OfType<WidgetWindow>().FirstOrDefault();
                 if (widget != null)
                 {
-                    widget.ToggleDashboard();
+                    widget.ShowDashboard();
                 }
                 else
                 {
-                    var dashboard = Windows.OfType<DashboardWindow>().FirstOrDefault();
+                    var dashboard = Windows.OfType<DashboardWindow>().FirstOrDefault(w => !w.IsClosed);
                     if (dashboard == null)
                     {
                         dashboard = new DashboardWindow();
-                        dashboard.Show();
+                        WidgetWindow.AttachDashboard(dashboard);
                     }
-                    else
-                    {
-                        dashboard.Activate();
-                        dashboard.WindowState = WindowState.Normal;
-                    }
+                    dashboard.ShowAndFocus();
                 }
             }));
         };
@@ -229,8 +223,15 @@ public partial class App : System.Windows.Application
         catch { /* Last resort - nowhere to log */ }
     }
 
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        IsShuttingDown = true;
+        base.OnSessionEnding(e);
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
+        IsShuttingDown = true;
         AudioRecorder.Shared.CleanupResources();
         SupportMonitorManager.Shared?.Dispose();
         AccountService.Shared.StopHeartbeat();

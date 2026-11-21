@@ -444,6 +444,7 @@ try {{
                 };
 
                 Process.Start(psi);
+                App.IsShuttingDown = true;
                 Application.Current.Shutdown();
             }
             catch (Exception ex)

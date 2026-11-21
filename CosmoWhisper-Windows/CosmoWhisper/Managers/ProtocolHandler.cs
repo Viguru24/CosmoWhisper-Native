@@ -127,17 +127,14 @@ namespace CosmoWhisper.Managers
                             // Step 2: Update UI
                             _ = System.Windows.Application.Current.Dispatcher.InvokeAsync(async () => {
                                 var dashboard = DashboardWindow.Instance;
-                                if (dashboard == null)
+                                if (dashboard == null || dashboard.IsClosed)
                                 {
-                                    // Create it if it doesn't exist
+                                    // Create it if it doesn't exist or was previously closed
                                     dashboard = new DashboardWindow();
+                                    WidgetWindow.AttachDashboard(dashboard);
                                 }
 
-                                dashboard.Show();
-                                dashboard.WindowState = WindowState.Normal;
-                                dashboard.Activate();
-                                dashboard.Topmost = true;
-                                dashboard.Topmost = false; // Kick to front but don't stay topmost
+                                dashboard.ShowAndFocus();
                                 
                                 if (dashboard._navigation != null)
                                 {

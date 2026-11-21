@@ -285,14 +285,17 @@ namespace CosmoWhisper.Controllers
                     }
                     */
 
-                    var dashboard = Application.Current.Windows.OfType<DashboardWindow>().FirstOrDefault();
-                    if (dashboard == null) dashboard = new DashboardWindow();
+                    var dashboard = Application.Current.Windows.OfType<DashboardWindow>().FirstOrDefault(w => !w.IsClosed);
+                    if (dashboard == null)
+                    {
+                        dashboard = new DashboardWindow();
+                        WidgetWindow.AttachDashboard(dashboard);
+                    }
 
                     if (dashboard._navigation != null)
                     {
                         dashboard._navigation.ShowLogin();
-                        dashboard.Show();
-                        dashboard.Activate();
+                        dashboard.ShowAndFocus();
                     }
                 }
                 catch (Exception ex)

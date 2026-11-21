@@ -14,6 +14,8 @@ using System.Threading.Tasks;
 using Windows.Media.SpeechSynthesis;
 using CosmoWhisper.Managers;
 using CosmoWhisper.Controllers;
+using CosmoWhisper.Helpers;
+using CosmoWhisper.Services;
 using System.Collections.ObjectModel;
 using MessageBox = System.Windows.MessageBox;
 using TextBox = System.Windows.Controls.TextBox;
@@ -38,6 +40,7 @@ namespace CosmoWhisper
     public partial class DashboardWindow : Window
     {
         public static DashboardWindow? Instance { get; private set; }
+        public bool IsClosed { get; private set; }
         internal NavigationController _navigation;
         private VocabularyController _vocabulary;
         private PreferencesController _prefs;
@@ -245,11 +248,24 @@ namespace CosmoWhisper
                     _scaleSaveCts?.Cancel();
                     SavePosition();
                     if (_needsScaleFlush) Managers.PreferenceManager.Shared.Save();
+
+                    // Keep the dashboard reusable on Alt+F4 / taskbar close unless the app is actually exiting.
+                    if (!App.IsShuttingDown)
+                    {
+                        e.Cancel = true;
+                        AudioRecorder.Shared.StopMonitoring();
+                        this.Hide();
+                    }
                 };
                 this.Activated += (s, e) => AudioRecorder.Shared.ResetSpacingState();
                 this.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.F12) LaunchDevConsole(); };
                 this.Closed += (s, e) =>
                 {
+                    IsClosed = true;
+                    if (ReferenceEquals(Instance, this))
+                    {
+                        Instance = null;
+                    }
                     _savePositionCts?.Dispose();
                     _scaleSaveCts?.Dispose();
                     _dashboard?.Cleanup();
@@ -275,7 +291,7 @@ namespace CosmoWhisper
         private void LoadPosition()
         {
             var p = PreferenceManager.Shared.Preferences;
-            if (p.DashboardTop != -1)
+            if (!(p.DashboardTop == -1 && p.DashboardLeft == -1))
             {
                 this.WindowStartupLocation = WindowStartupLocation.Manual;
                 this.Top = p.DashboardTop;
@@ -285,32 +301,88 @@ namespace CosmoWhisper
             }
         }
 
-        private void ValidatePosition()
+        private (double Width, double Height) GetEffectiveDimensions()
         {
-            // Ensure the window is visible on at least one screen
-            bool onScreen = false;
-            foreach (var screen in System.Windows.Forms.Screen.AllScreens)
-            {
-                var rect = screen.WorkingArea;
-                // Check if the center of our window is within this screen
-                double centerX = this.Left + (this.Width / 2);
-                double centerY = this.Top + (this.Height / 2);
+            double width = this.ActualWidth > 0
+                ? this.ActualWidth
+                : (double.IsFinite(this.Width) && this.Width > 0 ? this.Width : 1100);
+            double height = this.ActualHeight > 0
+                ? this.ActualHeight
+                : (double.IsFinite(this.Height) && this.Height > 0 ? this.Height : 760);
+            return (width, height);
+        }
 
-                if (centerX >= rect.Left && centerX <= rect.Right &&
-                    centerY >= rect.Top && centerY <= rect.Bottom)
-                {
-                    onScreen = true;
-                    break;
-                }
+        private void ValidatePosition() => EnsureOnScreen();
+
+        public bool IsCurrentlyOnScreen(Window? anchorWindow = null)
+        {
+            if (IsClosed || !this.IsVisible || this.WindowState == WindowState.Minimized)
+            {
+                return false;
             }
 
-            if (!onScreen && System.Windows.Forms.Screen.PrimaryScreen != null)
+            if (this.WindowState == WindowState.Maximized)
             {
-                // Move to primary screen center
-                var primary = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
-                this.Left = primary.Left + (primary.Width - this.Width) / 2;
-                this.Top = primary.Top + (primary.Height - this.Height) / 2;
-                System.Diagnostics.Debug.WriteLine("CosmoWhisper: Window was off-screen. Resetting to Primary Monitor.");
+                return true;
+            }
+
+            var (width, height) = GetEffectiveDimensions();
+            var workAreas = WindowPlacementHelper.GetAllWorkAreasDip(this, anchorWindow);
+            var currentRect = new Rect(this.Left, this.Top, width, height);
+            return WindowPlacementHelper.IsWindowRectOnAnyWorkArea(currentRect, workAreas);
+        }
+
+        public bool EnsureOnScreen(Window? anchorWindow = null)
+        {
+            if (IsClosed || this.WindowState == WindowState.Maximized)
+            {
+                return false;
+            }
+
+            var (width, height) = GetEffectiveDimensions();
+            var workAreas = WindowPlacementHelper.GetAllWorkAreasDip(this, anchorWindow);
+            var currentRect = new Rect(this.Left, this.Top, width, height);
+
+            if (WindowPlacementHelper.IsWindowRectOnAnyWorkArea(currentRect, workAreas))
+            {
+                return false;
+            }
+
+            var preferred = WindowPlacementHelper.GetPreferredWorkAreaDip(anchorWindow, this);
+            var safePos = WindowPlacementHelper.ComputeSafeWindowPosition(currentRect, workAreas, preferred);
+
+            this.WindowStartupLocation = WindowStartupLocation.Manual;
+            this.Left = safePos.X;
+            this.Top = safePos.Y;
+
+            FileLogger.WriteShared("INFO", $"[Dashboard] Recovered off-screen/invalid window position to ({safePos.X:F0}, {safePos.Y:F0})");
+            return true;
+        }
+
+        public void ShowAndFocus(Window? anchorWindow = null)
+        {
+            if (IsClosed)
+            {
+                throw new ObjectDisposedException(nameof(DashboardWindow), "DashboardWindow has already been closed.");
+            }
+
+            if (this.WindowState == WindowState.Minimized)
+            {
+                this.WindowState = WindowState.Normal;
+            }
+
+            bool hadSourceBeforeShow = PresentationSource.FromVisual(this) != null;
+            if (this.WindowState != WindowState.Maximized)
+            {
+                EnsureOnScreen(anchorWindow);
+            }
+
+            bool keepTopmost = PreferenceManager.Shared.Preferences.AlwaysOnTop;
+            WindowPlacementHelper.BringWindowToFront(this, keepTopmost);
+
+            if (!hadSourceBeforeShow && this.WindowState != WindowState.Maximized)
+            {
+                EnsureOnScreen(anchorWindow);
             }
         }
 
@@ -366,6 +438,7 @@ namespace CosmoWhisper
 
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
+            App.IsShuttingDown = true;
             AudioRecorder.Shared.StopMonitoring();
             System.Windows.Application.Current.Shutdown();
         }
@@ -374,6 +447,11 @@ namespace CosmoWhisper
         {
             try
             {
+                if (this.WindowState == WindowState.Normal)
+                {
+                    EnsureOnScreen();
+                }
+
                 WindowEffectManager.ApplyEffect(this, BackdropType.Mica);
                 InitializeAll();
 

@@ -13,6 +13,7 @@ using System.Windows.Shapes;
 using CosmoWhisper.Managers;
 using CosmoWhisper.Interfaces;
 using CosmoWhisper.Services;
+using CosmoWhisper.Helpers;
 using Brushes = System.Windows.Media.Brushes;
 using Color = System.Windows.Media.Color;
 using Brush = System.Windows.Media.Brush;
@@ -452,33 +453,161 @@ namespace CosmoWhisper
             foreach (var bar in _bars) bar.Height = 4;
         }
 
+        public static void AttachDashboard(DashboardWindow dashboard)
+        {
+            _dashboard = dashboard;
+            dashboard.Closed += (s, e) =>
+            {
+                if (ReferenceEquals(_dashboard, dashboard))
+                {
+                    _dashboard = null;
+                }
+            };
+        }
+
+        private DashboardWindow CreateDashboardWindow()
+        {
+            var dashboard = new DashboardWindow();
+            AttachDashboard(dashboard);
+            return dashboard;
+        }
+
+        public void ShowDashboard()
+        {
+            try
+            {
+                if (_dashboard == null || _dashboard.IsClosed)
+                {
+                    _dashboard = CreateDashboardWindow();
+                }
+
+                _dashboard.ShowAndFocus(this);
+                UpdateTopmostState();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[Widget] Failed to show Dashboard");
+                DashboardWindow.LogCrash($"ShowDashboard failed: {ex}");
+                try
+                {
+                    _dashboard = CreateDashboardWindow();
+                    _dashboard.ShowAndFocus(this);
+                    UpdateTopmostState();
+                }
+                catch (Exception recoveryEx)
+                {
+                    _logger.LogError(recoveryEx, "[Widget] Dashboard recovery failed");
+                    DashboardWindow.LogCrash($"ShowDashboard recovery failed: {recoveryEx}");
+                }
+            }
+        }
+
         public void ToggleDashboard()
         {
-            if (_dashboard == null)
+            try
             {
-                _dashboard = new DashboardWindow();
-                _dashboard.Closed += (s, e) => _dashboard = null;
-                _dashboard.Show();
+                bool hasInstance = _dashboard != null;
+                bool isClosed = _dashboard?.IsClosed ?? true;
+                bool isVisible = hasInstance && !isClosed && _dashboard!.IsVisible;
+                WindowState state = hasInstance && !isClosed ? _dashboard!.WindowState : WindowState.Normal;
+                bool isOnScreen = isVisible && state != WindowState.Minimized && _dashboard!.IsCurrentlyOnScreen(this);
+                bool isObscured = isVisible && state != WindowState.Minimized && WindowPlacementHelper.IsWindowSubstantiallyObscured(_dashboard!, this);
+
+                var action = WindowPlacementHelper.DecideDashboardToggleAction(
+                    hasInstance, isClosed, isVisible, state, isOnScreen, isObscured);
+
+                _logger.LogInformation(
+                    $"[Widget] ToggleDashboard -> {action} (hasInstance={hasInstance}, isClosed={isClosed}, visible={isVisible}, state={state}, onScreen={isOnScreen}, obscured={isObscured})");
+
+                switch (action)
+                {
+                    case DashboardToggleAction.CreateAndShow:
+                        _dashboard = CreateDashboardWindow();
+                        _dashboard.ShowAndFocus(this);
+                        break;
+
+                    case DashboardToggleAction.ShowAndFocus:
+                        _dashboard!.ShowAndFocus(this);
+                        break;
+
+                    case DashboardToggleAction.Hide:
+                        _dashboard!.Hide();
+                        break;
+                }
+
+                UpdateTopmostState();
             }
-            else
+            catch (Exception ex)
             {
-                if (_dashboard.IsVisible) _dashboard.Hide();
-                else _dashboard.Show();
+                _logger.LogError(ex, "[Widget] Failed to toggle Dashboard");
+                DashboardWindow.LogCrash($"ToggleDashboard failed: {ex}");
+                try
+                {
+                    _dashboard = CreateDashboardWindow();
+                    _dashboard.ShowAndFocus(this);
+                    UpdateTopmostState();
+                }
+                catch (Exception recoveryEx)
+                {
+                    _logger.LogError(recoveryEx, "[Widget] Dashboard toggle recovery failed");
+                    DashboardWindow.LogCrash($"ToggleDashboard recovery failed: {recoveryEx}");
+                }
             }
+        }
+
+        private bool IsClickInsideInteractiveControl(DependencyObject? source)
+        {
+            var gearContainer = GearBg?.Parent as DependencyObject;
+            var current = source;
+            while (current != null)
+            {
+                if (ReferenceEquals(current, MicControl) ||
+                    ReferenceEquals(current, GearBg) ||
+                    ReferenceEquals(current, GearIcon) ||
+                    (gearContainer != null && ReferenceEquals(current, gearContainer)))
+                {
+                    return true;
+                }
+
+                current = current is Visual || current is System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
+            }
+
+            return false;
         }
 
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            if (e.ChangedButton == MouseButton.Left) DragMove();
+            if (e.Handled || e.ChangedButton != MouseButton.Left || e.ButtonState != MouseButtonState.Pressed)
+            {
+                return;
+            }
+
+            if (IsClickInsideInteractiveControl(e.OriginalSource as DependencyObject))
+            {
+                return;
+            }
+
+            try
+            {
+                DragMove();
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning($"[Widget] DragMove skipped: {ex.Message}");
+            }
         }
 
         private void MicControl_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-             _viewModel.ToggleRecording();
+            e.Handled = true;
+            _viewModel.ToggleRecording();
         }
 
         private void Gear_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            e.Handled = true;
             ToggleDashboard();
         }
 
@@ -493,6 +622,7 @@ namespace CosmoWhisper
             if (exitWindow.ShowDialog() == true || exitWindow.ConfirmedExit)
             {
                 _logger.LogInformation("User confirmed exit. Shutting down application.");
+                App.IsShuttingDown = true;
                 System.Windows.Application.Current.Shutdown();
             }
         }
