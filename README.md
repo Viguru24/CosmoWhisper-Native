@@ -12,7 +12,7 @@
 [![Download macOS DMG](https://img.shields.io/badge/📥%20Download-macOS_DMG_v2.1.2-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Viguru24/CosmoWhisper-Native/releases/download/v2.1.2-mac/CosmoWhisper_v2.1.2_macOS.dmg)
 [![Download Windows Setup](https://img.shields.io/badge/📥%20Download-Windows_Setup_v2.2.18-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Viguru24/CosmoWhisper-Downloads/releases/download/v2.2.18/CosmoWhisper-Setup-2.2.18.exe)
 [![Privacy First](https://img.shields.io/badge/Privacy-100%25%20On--Device-00ff88?style=for-the-badge&logo=shield)](https://github.com/Viguru24/CosmoWhisper-Native)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge)](LICENSE)
 
 <p align="center">
   <a href="#-quick-install">📥 <b>Quick Install</b></a> •
@@ -96,7 +96,7 @@ Explore other high-performance sovereign software:
 ---
 
 <div align="center">
-  <sub>Released under the MIT License • Built with ❤️ by <a href="https://github.com/Viguru24">Viguru24</a> • <a href="https://cosmowhisper.com">CosmoWhisper.com</a></sub>
+  <sub>Released under the GNU GPL v3.0 License • Built with ❤️ by <a href="https://github.com/Viguru24">Viguru24</a> • <a href="https://cosmowhisper.com">CosmoWhisper.com</a></sub>
 </div>
 
 ---
