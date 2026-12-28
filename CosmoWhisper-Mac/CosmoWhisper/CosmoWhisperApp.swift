@@ -4,57 +4,20 @@ import AppKit
 @main
 struct CosmoWhisperApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    
+    @StateObject private var store = StoreManager.shared
+
     var body: some Scene {
+        WindowGroup("CosmoWhisper") {
+            DashboardView()
+                .environmentObject(store)
+                .frame(minWidth: 1000, minHeight: 700)
+        }
+        .windowResizability(.contentMinSize)
+
         Settings {
-            EmptyView()
-        }
-        .onOpenURL { url in
-            handleURL(url)
-        }
-    }
-    
-    func handleURL(_ url: URL) {
-        guard url.scheme == "cosmowhisper" else { return }
-        
-        let components = URLComponents(url: url, resolvingAgainstBaseURL: true)
-        let action = url.host // e.g., cosmowhisper://unlock -> host is "unlock"
-        
-        if action == "unlock" {
-            let key = components?.queryItems?.first(where: { $0.name == "key" })?.value
-            if key == "COSMO_PREMIUM_2024" {
-                UserDefaults.standard.set(true, forKey: "isAIUnlocked")
-                LogManager.shared.log("AUTH: AI Unlocked via Protocol!")
-                // Show a native alert
-                let alert = NSAlert()
-                alert.messageText = "Cosmo Unlocked!"
-                alert.informativeText = "The website has verified your access. Galactic features are now online."
-                alert.addButton(withTitle: "Blast Off!")
-                alert.runModal()
-            }
-        } else if action == "configure" {
-            if let groqKey = components?.queryItems?.first(where: { $0.name == "groq" })?.value {
-                UserDefaults.standard.set(groqKey, forKey: "groqApiKey")
-                LogManager.shared.log("AUTH: Groq API Key synced via Protocol!")
-            }
-        } else if action == "license" {
-            if let token = components?.queryItems?.first(where: { $0.name == "token" })?.value {
-                UserDefaults.standard.set(token, forKey: "licenseToken")
-                LogManager.shared.log("AUTH: License Token synced via Protocol!")
-                
-                Task {
-                    let success = await LicenseManager.shared.syncStatus()
-                    if success {
-                        DispatchQueue.main.async {
-                            let alert = NSAlert()
-                            alert.messageText = "License Activated!"
-                            alert.informativeText = "Your web account has been successfully linked to CosmoWhisper."
-                            alert.addButton(withTitle: "Great")
-                            alert.runModal()
-                        }
-                    }
-                }
-            }
+            DashboardView()
+                .environmentObject(store)
+                .frame(minWidth: 1000, minHeight: 700)
         }
     }
 }
@@ -64,10 +27,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem?
     
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(.regular)
         setupMenuBar()
         WindowManager.shared.setup(recorder: AudioRecorder.shared)
-        checkAccessibilityPermissions()
+        // Permissions are explained in onboarding; never prompt unprompted on launch.
         // --- 5. GOSSIP & ONBOARDING RESET MIGRATION (Final v1.0 Release) ---
         // User request: Gossip off, log cleared, and onboarding+hints enabled for the final build.
         if !UserDefaults.standard.bool(forKey: "final_release_v1") {
@@ -83,19 +46,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(openSettings), name: NSNotification.Name("OpenDashboard"), object: nil)
     }
     
-    func checkAccessibilityPermissions() {
-        let options: [String: Any] = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-        let accessibilityEnabled = AXIsProcessTrustedWithOptions(options as CFDictionary)
-        
-        LogManager.shared.log("PERMISSIONS: Accessibility Check Result: \(accessibilityEnabled)")
-        
-        if !accessibilityEnabled {
-            LogManager.shared.log("PERMISSIONS: Requesting Accessibility permissions with Prompt Option...")
-            // Redundant call to ensure prompt is triggered if system allows
-            let _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
-        }
-    }
-    
     func warmupSystem() {
         LogManager.shared.log("CosmoWhisper Warming Up (Backgrounded)...")
         
@@ -103,7 +53,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.async {
             LogManager.shared.log("AppDelegate: Triggering initial windows show...")
             WindowManager.shared.showWidget()
-            WindowManager.shared.showDashboard()
         }
         
         // Heavy lifting in background
@@ -116,25 +65,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // Pre-initialize audio hardware
             await AIService.shared.warmUp()
             
-            await MainActor.run {
-                self.triggerAutomationPrompt()
-            }
-        }
-    }
-    
-    func triggerAutomationPrompt() {
-        LogManager.shared.log("PERMISSIONS: Triggering Automation (System Events) prompt via NSAppleScript (Strict)...")
-        let scriptSource = "tell application \"System Events\" to get POSIX path of (path to frontmost application)"
-        
-        if let script = NSAppleScript(source: scriptSource) {
-            var error: NSDictionary?
-            script.executeAndReturnError(&error)
-            if let err = error {
-                let errCode = err[NSAppleScript.errorNumber] as? Int ?? 0
-                LogManager.shared.log("PERMISSIONS: Trigger failed or denied: \(errCode)")
-            } else {
-                LogManager.shared.log("PERMISSIONS: Trigger successful.")
-            }
         }
     }
     
@@ -194,11 +124,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc func menuBarAction() {
-        // Removed NSApp.activate to prevent focus stealing.
+        openSettings()
     }
     
     @objc func openSettings() {
-        WindowManager.shared.showDashboard()
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = NSApp.windows.first(where: { $0.title == "CosmoWhisper" }) {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            WindowManager.shared.showDashboard()
+        }
     }
 }
 

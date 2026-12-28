@@ -1,0 +1,19 @@
+name: macOS Build (manual)
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Build (no signing)
+        run: >-
+          xcodebuild
+          -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj
+          -scheme CosmoWhisper
+          -destination 'platform=macOS'
+          -configuration Release
+          CODE_SIGNING_ALLOWED=NO
+          build

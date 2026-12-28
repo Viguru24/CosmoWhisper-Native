@@ -26,12 +26,8 @@ struct DashboardView: View {
                             SidebarItem(title: "Overview", icon: "square.grid.2x2", isSelected: selectedTab == "dashboard", isCompact: isSidebarCollapsed) { selectedTab = "dashboard" }
                             // SidebarItem(title: "History", icon: "clock.arrow.circlepath", isSelected: selectedTab == "history", isCompact: isSidebarCollapsed) { selectedTab = "history" }
                             SidebarItem(title: "Spells", icon: "command", isSelected: selectedTab == "commands", isCompact: isSidebarCollapsed) { selectedTab = "commands" }
-                            SidebarItem(title: "Library", icon: "books.vertical.fill", isSelected: selectedTab == "library", isCompact: isSidebarCollapsed) { selectedTab = "library" }
-                            SidebarItem(title: "Vault", icon: "lock.shield.fill", isSelected: false, isCompact: isSidebarCollapsed) { 
-                                if let url = URL(string: "http://localhost:8338") {
-                                    NSWorkspace.shared.open(url)
-                                }
-                            }
+                            SidebarItem(title: "Premium", icon: "star.fill", isSelected: selectedTab == "premium", isCompact: isSidebarCollapsed) { selectedTab = "premium" }
+                            SidebarItem(title: "Subscription", icon: "person.crop.circle", isSelected: selectedTab == "account", isCompact: isSidebarCollapsed) { selectedTab = "account" }
                         }
                         
                         // AI LAB GROUP
@@ -89,13 +85,13 @@ struct DashboardView: View {
                         case "dashboard": OverviewView(isAccessibilityTrusted: $isAccessibilityTrusted).transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                         case "history": HistoryView().transition(.opacity.combined(with: .scale(scale: 0.98)))
                         case "commands": CommandsView().transition(.opacity.combined(with: .scale(scale: 0.95)))
-                        case "library": LibraryView().transition(.opacity.combined(with: .scale(scale: 0.95)))
                         case "vocab": VocabularyView().transition(.move(edge: .trailing).combined(with: .opacity))
                         case "narration": NarrationView().transition(.opacity)
                         case "intelligence": IntelligenceView().transition(.scale.combined(with: .opacity))
                         case "settings": SettingsView(isAccessibilityTrusted: $isAccessibilityTrusted).transition(.move(edge: .leading).combined(with: .opacity))
                         case "language": LanguageView().transition(.opacity)
                         case "account": AccountView().transition(.opacity)
+                        case "premium": PaywallView().transition(.opacity)
                         default: Text("Coming Soon")
                         }
                     }

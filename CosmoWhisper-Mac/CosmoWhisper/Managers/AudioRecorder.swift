@@ -255,10 +255,11 @@ class AudioRecorder: ObservableObject {
                 // Cleanup file just in case
                 let url = getFileURL()
                 try? FileManager.default.removeItem(at: url)
+            }
             if !wasPreview {
                 if let startTime = self.recordingStartTime {
                     let duration = Date().timeIntervalSince(startTime)
-                    Task { await LicenseManager.shared.reportUsage(durationSeconds: duration) }
+                    _ = duration // No account/usage reporting in the Mac App Store build.
                 }
                 self.recordingStartTime = nil
                 LogManager.shared.log("AudioRecorder: Starting Processing.")

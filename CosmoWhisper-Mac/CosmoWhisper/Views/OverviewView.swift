@@ -7,6 +7,7 @@ struct OverviewView: View {
     @Binding var isAccessibilityTrusted: Bool
     @AppStorage("showHints") private var showHints = true
     @State private var recentItems: [TranscriptionItem] = []
+    @State private var dictationTestText = ""
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -22,6 +23,21 @@ struct OverviewView: View {
                 
             }
             
+            SettingsCard(title: "Dictation Test", icon: "mic.fill") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("No sign-in or extra permissions needed to try CosmoWhisper here. Click in the box, dictate with your hotkey or the floating widget, and your words appear below. If Accessibility is off, use Copy and paste manually.")
+                        .font(.subheadline).foregroundColor(.secondary)
+                    TextEditor(text: $dictationTestText)
+                        .frame(minHeight: 90)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.15)))
+                    Button("Copy Test Text") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(dictationTestText, forType: .string)
+                    }
+                    .disabled(dictationTestText.isEmpty)
+                }
+            }
+
             SettingsCard(title: "System Permissions", icon: "lock.shield") {
                 VStack(alignment: .leading, spacing: 24) {
                     permissionRow(
