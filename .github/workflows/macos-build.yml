@@ -1,8 +1,6 @@
 name: macOS Build (manual)
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/mas-revival]
 jobs:
   build:
     runs-on: macos-15
@@ -11,3 +9,14 @@ jobs:
       - name: Build (no signing)
         working-directory: CosmoWhisper-Mac
         run: swift build -c release
+
+
+
+
+
+
+
+
+
+
+
