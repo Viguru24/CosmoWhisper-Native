@@ -428,6 +428,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CosmoWhisper needs microphone access to transcribe your voice.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "CosmoWhisper needs to control other applications to paste text and perform commands.";
@@ -458,6 +459,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CosmoWhisper needs microphone access to transcribe your voice.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "CosmoWhisper needs to control other applications to paste text and perform commands.";
