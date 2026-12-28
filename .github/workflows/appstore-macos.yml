@@ -24,10 +24,13 @@ jobs:
           mkdir -p ~/.private_keys
           echo "$ASC_API_KEY_CONTENT" > ~/.private_keys/AuthKey_${ASC_KEY_ID}.p8
 
-      - name: Archive (Automatic Signing with App Store Connect API)
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      # Archive UNSIGNED: automatic signing at archive time demands an Apple
+      # Development certificate on the runner. Ephemeral runners lose the
+      # private key, orphaning certs in the account and eventually failing
+      # with "account already has an Apple Development signing certificate
+      # for this machine". The development signature never ships anyway;
+      # export re-signs with the cloud-managed distribution certificate.
+      - name: Archive (unsigned, sign at export)
         run: |
           xcodebuild \
             -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj \
@@ -35,12 +38,21 @@ jobs:
             -destination 'generic/platform=macOS' \
             -configuration Release \
             -archivePath $RUNNER_TEMP/CosmoWhisper.xcarchive \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.private_keys/AuthKey_${ASC_KEY_ID}.p8 \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM=9AAQ3L289K \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             archive
+
+      # Ad-hoc sign the archived app WITH its entitlements so sandbox/mic
+      # entitlements survive into the export re-signing.
+      - name: Ad-hoc sign archived app with entitlements
+        run: |
+          APP="$RUNNER_TEMP/CosmoWhisper.xcarchive/Products/Applications/CosmoWhisper.app"
+          codesign --force --sign - \
+            --entitlements CosmoWhisper-Mac/CosmoWhisper/CosmoWhisper.entitlements \
+            "$APP"
+          codesign --verify --strict "$APP"
+          codesign -d --entitlements - "$APP"
 
       - name: Create ExportOptions.plist
         run: |
