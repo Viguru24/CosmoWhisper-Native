@@ -1,22 +1,21 @@
 name: macOS Build (manual)
 on:
+  push:
+    branches: [feature/mas-revival]
   workflow_dispatch:
 jobs:
   build:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
       - name: Build (no signing)
-        working-directory: CosmoWhisper-Mac
-        run: swift build -c release
-
-
-
-
-
-
-
-
-
-
-
+        run: >-
+          xcodebuild
+          -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj
+          -scheme CosmoWhisper
+          -destination 'platform=macOS'
+          -configuration Release
+          CODE_SIGNING_ALLOWED=NO
+          build
