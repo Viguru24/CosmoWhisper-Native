@@ -8,5 +8,16 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Build unsigned
-        run: xcodebuild -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj -scheme CosmoWhisper -configuration Release CODE_SIGNING_ALLOWED=NO build
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Build unsigned (Xcode project, no Package.swift)
+        run: >-
+          xcodebuild
+          -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj
+          -target CosmoWhisper
+          -configuration Release
+          -destination 'generic/platform=macOS'
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_REQUIRED=NO
+          build
