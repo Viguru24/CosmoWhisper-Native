@@ -27,7 +27,6 @@
 		C025B00A2F267FB700E4F0B0 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F00A2F267FB700E4F0B0 /* AccountView.swift */; };
 		C025B00B2F267FB700E4F0B0 /* LogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F00B2F267FB700E4F0B0 /* LogsView.swift */; };
 		C025B00C2F267FB700E4F0B0 /* MicrophoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F00C2F267FB700E4F0B0 /* MicrophoneView.swift */; };
-		C025B00D2F267FB700E4F0B0 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F00D2F267FB700E4F0B0 /* LoginView.swift */; };
 		C025B00E2F267FB700E4F0B0 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F00E2F267FB700E4F0B0 /* FlowLayout.swift */; };
 		C025B00F2F267FB700E4F0B0 /* CommandCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F00F2F267FB700E4F0B0 /* CommandCard.swift */; };
 		C025B0102F267FB700E4F0B0 /* SidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0102F267FB700E4F0B0 /* SidebarItem.swift */; };
@@ -44,6 +43,8 @@
 		C025B01B2F267FB700E4F0B0 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F01B2F267FB700E4F0B0 /* WelcomeView.swift */; };
 		C025B01C2F267FB700E4F0B0 /* ContextManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F01C2F267FB700E4F0B0 /* ContextManager.swift */; };
 		C025B01E2F267FB700E4F0B0 /* LaunchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F01E2F267FB700E4F0B0 /* LaunchManager.swift */; };
+		C025B0202F267FB700E4F0B0 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0202F267FB700E4F0B0 /* StoreManager.swift */; };
+		C025B0212F267FB700E4F0B0 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0212F267FB700E4F0B0 /* PaywallView.swift */; };
 		C025655D2F267FB700E4F0B0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C025655C2F267FB700E4F0B0 /* Assets.xcassets */; };
 		C02565602F267FB700E4F0B0 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C025655F2F267FB700E4F0B0 /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -69,7 +70,6 @@
 		C025F00A2F267FB700E4F0B0 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AccountView.swift; sourceTree = "<group>"; };
 		C025F00B2F267FB700E4F0B0 /* LogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/LogsView.swift; sourceTree = "<group>"; };
 		C025F00C2F267FB700E4F0B0 /* MicrophoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/MicrophoneView.swift; sourceTree = "<group>"; };
-		C025F00D2F267FB700E4F0B0 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/LoginView.swift; sourceTree = "<group>"; };
 		C025F00E2F267FB700E4F0B0 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components/FlowLayout.swift; sourceTree = "<group>"; };
 		C025F00F2F267FB700E4F0B0 /* CommandCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components/CommandCard.swift; sourceTree = "<group>"; };
 		C025F0102F267FB700E4F0B0 /* SidebarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components/SidebarItem.swift; sourceTree = "<group>"; };
@@ -86,6 +86,8 @@
 		C025F01B2F267FB700E4F0B0 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/WelcomeView.swift; sourceTree = "<group>"; };
 		C025F01C2F267FB700E4F0B0 /* ContextManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Managers/ContextManager.swift; sourceTree = "<group>"; };
 		C025F01E2F267FB700E4F0B0 /* LaunchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Managers/LaunchManager.swift; sourceTree = "<group>"; };
+		C025F0202F267FB700E4F0B0 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/StoreManager.swift; sourceTree = "<group>"; };
+		C025F0212F267FB700E4F0B0 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/PaywallView.swift; sourceTree = "<group>"; };
 		C02565552F267FB300E4F0B0 /* CosmoWhisper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CosmoWhisper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C025655C2F267FB700E4F0B0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C025655F2F267FB700E4F0B0 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -142,7 +144,6 @@
 				C025F00A2F267FB700E4F0B0 /* AccountView.swift */,
 				C025F00B2F267FB700E4F0B0 /* LogsView.swift */,
 				C025F00C2F267FB700E4F0B0 /* MicrophoneView.swift */,
-				C025F00D2F267FB700E4F0B0 /* LoginView.swift */,
 				C025F00E2F267FB700E4F0B0 /* FlowLayout.swift */,
 				C025F00F2F267FB700E4F0B0 /* CommandCard.swift */,
 				C025F0102F267FB700E4F0B0 /* SidebarItem.swift */,
@@ -159,6 +160,8 @@
 				C025F01B2F267FB700E4F0B0 /* WelcomeView.swift */,
 				C025F01C2F267FB700E4F0B0 /* ContextManager.swift */,
 				C025F01E2F267FB700E4F0B0 /* LaunchManager.swift */,
+				C025F0202F267FB700E4F0B0 /* StoreManager.swift */,
+				C025F0212F267FB700E4F0B0 /* PaywallView.swift */,
 				C025655C2F267FB700E4F0B0 /* Assets.xcassets */,
 				C02565612F267FB700E4F0B0 /* CosmoWhisper.entitlements */,
 				C025655E2F267FB700E4F0B0 /* Preview Content */,
@@ -264,7 +267,6 @@
 				C025B00A2F267FB700E4F0B0 /* AccountView.swift in Sources */,
 				C025B00B2F267FB700E4F0B0 /* LogsView.swift in Sources */,
 				C025B00C2F267FB700E4F0B0 /* MicrophoneView.swift in Sources */,
-				C025B00D2F267FB700E4F0B0 /* LoginView.swift in Sources */,
 				C025B00E2F267FB700E4F0B0 /* FlowLayout.swift in Sources */,
 				C025B00F2F267FB700E4F0B0 /* CommandCard.swift in Sources */,
 				C025B0102F267FB700E4F0B0 /* SidebarItem.swift in Sources */,
@@ -281,6 +283,8 @@
 				C025B01B2F267FB700E4F0B0 /* WelcomeView.swift in Sources */,
 				C025B01C2F267FB700E4F0B0 /* ContextManager.swift in Sources */,
 				C025B01E2F267FB700E4F0B0 /* LaunchManager.swift in Sources */,
+				C025B0202F267FB700E4F0B0 /* StoreManager.swift in Sources */,
+				C025B0212F267FB700E4F0B0 /* PaywallView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -412,12 +416,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = CosmoWhisper/CosmoWhisper.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"CosmoWhisper/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CosmoWhisper needs microphone access to transcribe your voice.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "CosmoWhisper needs to control other applications to paste text and perform commands.";
@@ -425,7 +431,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.2.18;
+				MARKETING_VERSION = 2.2.19;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cosmowhisper.CosmoWhisper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -440,12 +446,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = CosmoWhisper/CosmoWhisper.entitlements;
 				CODE_SIGN_STYLE = Automatic;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"CosmoWhisper/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CosmoWhisper needs microphone access to transcribe your voice.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "CosmoWhisper needs to control other applications to paste text and perform commands.";
@@ -453,7 +461,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.2.18;
+				MARKETING_VERSION = 2.2.19;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cosmowhisper.CosmoWhisper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

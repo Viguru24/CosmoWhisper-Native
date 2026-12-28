@@ -1,0 +1,12 @@
+name: macOS Build
+on:
+  push:
+    branches: [feature/mas-revival]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned
+        run: xcodebuild -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj -scheme CosmoWhisper -configuration Release CODE_SIGNING_ALLOWED=NO build

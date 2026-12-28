@@ -1,70 +1,32 @@
 import SwiftUI
+import AppKit
 
 struct AccountView: View {
-    let accentColor = Color(red: 59/255, green: 130/255, blue: 246/255)
-    
-    @AppStorage("licenseToken") private var licenseToken: String = ""
-    @AppStorage("userTier") private var userTier: String = "free"
-    @AppStorage("usageMinutes") private var usageMinutes: Double = 0.0
-    @AppStorage("usageLimitMinutes") private var usageLimitMinutes: Int = 10
-    
-    var isPro: Bool {
-        userTier.lowercased() == "pro"
-    }
-    
+    @EnvironmentObject private var store: StoreManager
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Account")
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Subscription")
                 .font(.system(size: 32, weight: .bold))
-            Text("Manage your subscription and profile.")
+            Text("CosmoWhisper needs no account and no sign-in. Premium is tied to your Apple ID subscription.")
                 .foregroundColor(.secondary)
-                .padding(.bottom, 24)
-            
-            SettingsCard(title: "Profile Info", icon: "person.crop.circle") {
-                VStack(alignment: .leading, spacing: 24) {
-                    HStack(spacing: 16) {
-                        Circle()
-                            .fill(accentColor.opacity(0.2))
-                            .frame(width: 60, height: 60)
-                            .overlay(Text(isPro ? "💎" : "👤").font(.system(size: 24)))
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(isPro ? "Pro Member" : "Free Explorer")
-                                .font(.headline)
-                            Text(licenseToken.isEmpty ? "No account linked" : "Linked via Web Control")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        
-                        if !licenseToken.isEmpty {
-                            Button("Sync Status") {
-                                Task { await LicenseManager.shared.syncStatus() }
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                    
-                    Divider().opacity(0.1)
-                    
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Monthly Usage")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            Text(isPro ? "\(String(format: "%.1f", usageMinutes)) / ∞" : "\(String(format: "%.1f", usageMinutes)) / \(usageLimitMinutes) min")
-                                .font(.headline)
-                        }
-                        Spacer()
-                        
-                        let progress = isPro ? 0.05 : (usageMinutes / Double(usageLimitMinutes))
-                        ProgressView(value: min(progress, 1.0))
-                            .progressViewStyle(.linear)
-                            .frame(width: 200)
-                            .tint(progress >= 1.0 && !isPro ? .red : accentColor)
+
+            Label(store.isPremium ? "Premium active" : "Free plan",
+                  systemImage: store.isPremium ? "checkmark.seal.fill" : "person.crop.circle")
+                .font(.headline)
+                .foregroundColor(store.isPremium ? .green : .primary)
+
+            HStack(spacing: 16) {
+                Button("Restore Purchases") { Task { await store.restore() } }
+                Button("Manage Subscription") {
+                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                        NSWorkspace.shared.open(url)
                     }
                 }
             }
+            Spacer()
         }
+        .padding(32)
+        .task { await store.refreshEntitlements() }
     }
 }

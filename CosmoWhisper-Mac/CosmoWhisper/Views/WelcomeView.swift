@@ -28,13 +28,13 @@ struct WelcomeView: View {
         ),
         OnboardingItem(
             title: "Deep Integration",
-            subtitle: "Works where you do. Seamlessly send messages, draft emails, and control your system without leaving your current workspace.",
+            subtitle: "Microphone access is needed to hear you. Accessibility is optional — it lets CosmoWhisper paste into other apps; without it, copy your text from the Dictation Test box instead.",
             icon: "link",
             color: Color.orange
         ),
         OnboardingItem(
             title: "Private & Secure",
-            subtitle: "Your voice, your privacy. Everything stays on your Mac, protected by optional AES-256 encrypted backups.",
+            subtitle: "No account or sign-in. Try dictation straight away in the Dictation Test box on the Overview screen.",
             icon: "lock.shield.fill",
             color: Color.green
         )

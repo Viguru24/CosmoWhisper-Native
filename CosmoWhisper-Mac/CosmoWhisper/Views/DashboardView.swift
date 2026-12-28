@@ -27,11 +27,8 @@ struct DashboardView: View {
                             // SidebarItem(title: "History", icon: "clock.arrow.circlepath", isSelected: selectedTab == "history", isCompact: isSidebarCollapsed) { selectedTab = "history" }
                             SidebarItem(title: "Spells", icon: "command", isSelected: selectedTab == "commands", isCompact: isSidebarCollapsed) { selectedTab = "commands" }
                             SidebarItem(title: "Library", icon: "books.vertical.fill", isSelected: selectedTab == "library", isCompact: isSidebarCollapsed) { selectedTab = "library" }
-                            SidebarItem(title: "Vault", icon: "lock.shield.fill", isSelected: false, isCompact: isSidebarCollapsed) { 
-                                if let url = URL(string: "http://localhost:8338") {
-                                    NSWorkspace.shared.open(url)
-                                }
-                            }
+                            SidebarItem(title: "Premium", icon: "star.fill", isSelected: selectedTab == "premium", isCompact: isSidebarCollapsed) { selectedTab = "premium" }
+                            SidebarItem(title: "Subscription", icon: "person.crop.circle", isSelected: selectedTab == "account", isCompact: isSidebarCollapsed) { selectedTab = "account" }
                         }
                         
                         // AI LAB GROUP
@@ -96,6 +93,7 @@ struct DashboardView: View {
                         case "settings": SettingsView(isAccessibilityTrusted: $isAccessibilityTrusted).transition(.move(edge: .leading).combined(with: .opacity))
                         case "language": LanguageView().transition(.opacity)
                         case "account": AccountView().transition(.opacity)
+                        case "premium": PaywallView().transition(.opacity)
                         default: Text("Coming Soon")
                         }
                     }

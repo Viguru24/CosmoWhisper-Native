@@ -61,23 +61,6 @@ struct CommandsView: View {
                 
                 Spacer()
                 
-                Button(action: {
-                    if let url = URL(string: "https://cosmowhisper-app.web.app/features") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }) {
-                    HStack {
-                        Image(systemName: "globe")
-                        Text("Cloud Library")
-                    }
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(theme.currentTheme.accent.opacity(0.1))
-                    .cornerRadius(8)
-                }
-                .buttonStyle(.plain)
             }
             .padding(.bottom, 10)
             
