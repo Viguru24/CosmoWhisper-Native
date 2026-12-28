@@ -255,6 +255,7 @@ class AudioRecorder: ObservableObject {
                 // Cleanup file just in case
                 let url = getFileURL()
                 try? FileManager.default.removeItem(at: url)
+            }
             if !wasPreview {
                 if let startTime = self.recordingStartTime {
                     let duration = Date().timeIntervalSince(startTime)
