@@ -45,6 +45,7 @@
 		C025B01E2F267FB700E4F0B0 /* LaunchManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F01E2F267FB700E4F0B0 /* LaunchManager.swift */; };
 		C025B0202F267FB700E4F0B0 /* StoreManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0202F267FB700E4F0B0 /* StoreManager.swift */; };
 		C025B0212F267FB700E4F0B0 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0212F267FB700E4F0B0 /* PaywallView.swift */; };
+		C025B0222F267FB700E4F0B0 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0222F267FB700E4F0B0 /* LibraryView.swift */; };
 		C025655D2F267FB700E4F0B0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C025655C2F267FB700E4F0B0 /* Assets.xcassets */; };
 		C02565602F267FB700E4F0B0 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C025655F2F267FB700E4F0B0 /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -88,6 +89,7 @@
 		C025F01E2F267FB700E4F0B0 /* LaunchManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Managers/LaunchManager.swift; sourceTree = "<group>"; };
 		C025F0202F267FB700E4F0B0 /* StoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services/StoreManager.swift; sourceTree = "<group>"; };
 		C025F0212F267FB700E4F0B0 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/PaywallView.swift; sourceTree = "<group>"; };
+		C025F0222F267FB700E4F0B0 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/LibraryView.swift; sourceTree = "<group>"; };
 		C02565552F267FB300E4F0B0 /* CosmoWhisper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CosmoWhisper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C025655C2F267FB700E4F0B0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C025655F2F267FB700E4F0B0 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -162,6 +164,7 @@
 				C025F01E2F267FB700E4F0B0 /* LaunchManager.swift */,
 				C025F0202F267FB700E4F0B0 /* StoreManager.swift */,
 				C025F0212F267FB700E4F0B0 /* PaywallView.swift */,
+				C025F0222F267FB700E4F0B0 /* LibraryView.swift */,
 				C025655C2F267FB700E4F0B0 /* Assets.xcassets */,
 				C02565612F267FB700E4F0B0 /* CosmoWhisper.entitlements */,
 				C025655E2F267FB700E4F0B0 /* Preview Content */,
@@ -285,6 +288,7 @@
 				C025B01E2F267FB700E4F0B0 /* LaunchManager.swift in Sources */,
 				C025B0202F267FB700E4F0B0 /* StoreManager.swift in Sources */,
 				C025B0212F267FB700E4F0B0 /* PaywallView.swift in Sources */,
+				C025B0222F267FB700E4F0B0 /* LibraryView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
