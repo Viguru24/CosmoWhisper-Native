@@ -1,6 +1,9 @@
 name: macOS Build (manual)
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/mas-revival
 jobs:
   build:
     runs-on: macos-15-intel
