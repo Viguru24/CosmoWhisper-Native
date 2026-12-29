@@ -39,14 +39,22 @@ jobs:
 
           for file in \
             "CosmoWhisper-Mac/CosmoWhisper/Views/PaywallView.swift" \
-            "CosmoWhisper-Mac/CosmoWhisper/Views/AccountView.swift"; do
+            "CosmoWhisper-Mac/CosmoWhisper/Views/AccountView.swift" \
+            "CosmoWhisper-Mac/CosmoWhisper/Views/SettingsView.swift"; do
             grep -q "https://cosmowhisper.com/privacy-mac" "$file" || { echo "FAIL: Missing privacy-mac link in $file" >&2; exit 1; }
             grep -q "https://cosmowhisper.com/support" "$file" || { echo "FAIL: Missing support link in $file" >&2; exit 1; }
           done
 
+          PRIVACY="CosmoWhisper-Mac/CosmoWhisper/PrivacyInfo.xcprivacy"
+          test -f "$PRIVACY" || { echo "FAIL: Missing $PRIVACY" >&2; exit 1; }
+          plutil -lint "$PRIVACY"
+
           PBX="CosmoWhisper-Mac/CosmoWhisper.xcodeproj/project.pbxproj"
           test "$(grep -c 'MARKETING_VERSION = 2.2.20;' "$PBX")" -eq 2 || { echo "FAIL: Expected MARKETING_VERSION = 2.2.20 twice" >&2; exit 1; }
           test "$(grep -c 'CURRENT_PROJECT_VERSION = 3;' "$PBX")" -eq 2 || { echo "FAIL: Expected CURRENT_PROJECT_VERSION = 3 twice" >&2; exit 1; }
+          test "$(grep -c 'INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;' "$PBX")" -eq 2 || { echo "FAIL: Expected ITSAppUsesNonExemptEncryption = NO twice" >&2; exit 1; }
+          test "$(grep -c 'INFOPLIST_KEY_NSSpeechRecognitionUsageDescription =' "$PBX")" -eq 2 || { echo "FAIL: Expected NSSpeechRecognitionUsageDescription twice" >&2; exit 1; }
+          grep -q "PrivacyInfo.xcprivacy in Resources" "$PBX" || { echo "FAIL: PrivacyInfo.xcprivacy not in PBXResourcesBuildPhase" >&2; exit 1; }
           echo "PASS: Static compliance checks passed."
 
       - name: Build Release (unsigned)

@@ -129,6 +129,14 @@ struct SettingsView: View {
                 }
                 
                 vaultSection
+
+                HStack(spacing: 16) {
+                    Link("Privacy Policy", destination: URL(string: "https://cosmowhisper.com/privacy-mac")!)
+                    Link("Support", destination: URL(string: "https://cosmowhisper.com/support")!)
+                    Link("Apple Standard EULA", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                }
+                .font(.caption)
+                .padding(.top, 8)
             }
         }
         .onAppear { 

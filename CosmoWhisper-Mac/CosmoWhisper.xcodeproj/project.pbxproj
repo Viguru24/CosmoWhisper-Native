@@ -48,6 +48,7 @@
 		C025B0222F267FB700E4F0B0 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C025F0222F267FB700E4F0B0 /* LibraryView.swift */; };
 		C025655D2F267FB700E4F0B0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C025655C2F267FB700E4F0B0 /* Assets.xcassets */; };
 		C02565602F267FB700E4F0B0 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C025655F2F267FB700E4F0B0 /* Preview Assets.xcassets */; };
+		C025B0232F267FB700E4F0B0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C025F0232F267FB700E4F0B0 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -94,6 +95,7 @@
 		C025655C2F267FB700E4F0B0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C025655F2F267FB700E4F0B0 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		C02565612F267FB700E4F0B0 /* CosmoWhisper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CosmoWhisper.entitlements; sourceTree = "<group>"; };
+		C025F0232F267FB700E4F0B0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -167,6 +169,7 @@
 				C025F0222F267FB700E4F0B0 /* LibraryView.swift */,
 				C025655C2F267FB700E4F0B0 /* Assets.xcassets */,
 				C02565612F267FB700E4F0B0 /* CosmoWhisper.entitlements */,
+				C025F0232F267FB700E4F0B0 /* PrivacyInfo.xcprivacy */,
 				C025655E2F267FB700E4F0B0 /* Preview Content */,
 			);
 			path = CosmoWhisper;
@@ -240,6 +243,7 @@
 			files = (
 				C02565602F267FB700E4F0B0 /* Preview Assets.xcassets in Resources */,
 				C025655D2F267FB700E4F0B0 /* Assets.xcassets in Resources */,
+				C025B0232F267FB700E4F0B0 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -427,10 +431,12 @@
 				DEVELOPMENT_ASSET_PATHS = "\"CosmoWhisper/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CosmoWhisper needs microphone access to transcribe your voice.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "CosmoWhisper uses on-device speech recognition to transcribe your voice locally on your Mac.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "CosmoWhisper needs to control other applications to paste text and perform commands.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -458,10 +464,12 @@
 				DEVELOPMENT_ASSET_PATHS = "\"CosmoWhisper/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "CosmoWhisper needs microphone access to transcribe your voice.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "CosmoWhisper uses on-device speech recognition to transcribe your voice locally on your Mac.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "CosmoWhisper needs to control other applications to paste text and perform commands.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

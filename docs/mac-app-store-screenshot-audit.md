@@ -197,11 +197,73 @@ Because `CosmoWhisper-Native` already builds unsigned on `macos-15` (`.github/wo
 
 ---
 
-## 7. Pre-Submission Checklist
+## 7. Pre-Submission Checklist (`2.2.20` Build `3` — `fix/mas-update-2.2.20`)
 
-- [ ] Fast-forward local `main` in `CosmoWhisper-Native` to `origin/main` (`144d19e`).
-- [ ] Verify `https://cosmowhisper.com/privacy-mac` and `https://cosmowhisper.com/support` return HTTP 200 (currently missing from `CosmoWhisper-App/website/src/App.tsx`).
-- [ ] Add Privacy Policy & Support links to `PaywallView.swift` and `AccountView.swift` (Guideline 3.1.2(c)).
-- [ ] Resolve `IntelligenceView.swift` + `AIService.swift` + `AudioRecorder.swift` P0 issues (remove hardcoded Enterprise Unlock Code & Groq key gate; wire real local dictation if claiming *"Local dictation stays free"*).
-- [ ] Scrub stale copy: `CommandsView.swift:22` (Windows PowerShell), `WelcomeView.swift:19` (Groq), `VocabularyView.swift:83` (`Louis de Souza, Groq API`), `NarrationView.swift:28` (`Cosmo Whisperer`), `DashboardView.swift:165` (`PRO EDITION` on free tier), and remove sandbox-incompatible `tccutil`/`killall` calls in `OverviewView.swift` & `SettingsView.swift`.
-- [ ] Capture all 6 screenshots at **`2880 × 1800` px, 24-bit RGB (no alpha)** and verify every file passes the Python check above before uploading to App Store Connect.
+- [x] Verify `https://cosmowhisper.com/privacy-mac` (HTTP 200, 9,568 bytes, literal email) and `https://cosmowhisper.com/support` (HTTP 200, 8,600 bytes, literal email).
+- [x] Add Privacy Policy, Support, and Apple Standard EULA links to `PaywallView.swift`, `AccountView.swift`, and `SettingsView.swift` (Guideline 3.1.2(c)).
+- [x] Resolve `IntelligenceView.swift` + `AIService.swift` + `AudioRecorder.swift` P0 issues (removed Groq/Enterprise Unlock UI; wired on-device Apple `Speech` / `SFSpeechRecognizer` as the default local dictation engine when no cloud key is configured, plus `INFOPLIST_KEY_NSSpeechRecognitionUsageDescription`).
+- [x] Add `PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, `NSPrivacyAccessedAPICategoryUserDefaults` reason `CA92.1`) and wire into `CosmoWhisper.xcodeproj/project.pbxproj` Resources build phase.
+- [x] Set `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in Debug & Release in `project.pbxproj` (standard Apple OS `CryptoKit` / `URLSession` TLS only; see Section 8.2).
+- [x] Scrub stale copy: `CommandsView.swift` (PowerShell), `WelcomeView.swift` (Groq), `VocabularyView.swift` (personal name/vendor), `NarrationView.swift` (`Cosmo Whisperer`), `DashboardView.swift` (dynamic `PRO EDITION` / `FREE EDITION`), and removed sandbox-incompatible `tccutil`/`killall` calls in `OverviewView.swift` & `SettingsView.swift`.
+- [x] Add automated compliance check + unsigned Release/Debug build + `2880 × 1800` RGB screenshot workflow (`.github/workflows/macos-build-and-screenshots.yml` + `scripts/verify_mas_screenshots.py`).
+- [ ] Run `.github/workflows/macos-build-and-screenshots.yml` on GitHub Actions (`macos-15`) for branch `fix/mas-update-2.2.20` and visually inspect all 6 downloaded PNGs from artifact `mas-screenshots-2.2.20`.
+- [ ] Verify EU DSA Trader Status and Age Rating questionnaire in App Store Connect.
+- [ ] Only after `2.2.19 (2)` review finishes and Louis approves: merge `fix/mas-update-2.2.20` → `main` and trigger `appstore-macos.yml`.
+
+---
+
+## 8. 18-Domain Pre-Submission Store Audit Summary (`2.2.20` Build `3`)
+
+**Date Audited:** `2026-12-29` | **Branch:** `fix/mas-update-2.2.20` | **Live `origin/main` Protected:** `144d19e` (`2.2.19` build `2`, untouched)
+
+### 8.1 Verdict: **READY FOR CI BUILD & SCREENSHOT VERIFICATION** *(0 Code P0 Failures; 2 Pending Operational Checks Before Submit)*
+- **Code / Repo P0s:** All resolved on `fix/mas-update-2.2.20`
+- **Operational Gates Before Submission:** (1) Run `macos-build-and-screenshots.yml` on `macos-15` to verify Release/Debug `xcodebuild` + inspect the 6 fresh `2880×1800` PNGs; (2) Confirm App Store Connect EU DSA Trader Status & StoreKit Sandbox E2E test on a Mac.
+
+| ID | Severity | Domain | Status | Evidence (`fix/mas-update-2.2.20`) |
+| :--- | :--- | :--- | :--- | :--- |
+| 01 | P0 | Privacy & Support URLs | **PASS** | Live verified HTTP 200 & literal email (no Cloudflare obfuscation): `https://cosmowhisper.com/privacy-mac` (9,568 B) & `https://cosmowhisper.com/support` (8,600 B). Linked in `PaywallView.swift`, `AccountView.swift`, and `SettingsView.swift`. |
+| 02 | P0/P1/P2 | Copy Hygiene | **PASS** | Removed `PowerShell`, `Groq`, `Llama`/`Mixtral` menu items, hardcoded unlock code, `"Louis de Souza"`, `"Cosmo Whisperer"`, and hardcoded `"PRO EDITION"` (now bound to `store.isPremium`). |
+| 03 | P0 | AI Disclosure, Consent & Safety | **PASS** | `IntelligenceView.swift` shows `"CosmoWhisper Private macOS Engine"` (no account, no API keys, no unlock PIN). `AIService.swift` defaults to 100% on-device `SFSpeechRecognizer` + local text polish with zero unauthenticated network calls when no cloud key exists. |
+| 04 | P0 | Account Deletion, Login & Demo | **PASS** | No account creation or login exists (`LoginView.swift` & `LicenseManager.swift` removed in MAS revival). Core dictation & `Dictation Test` box work immediately on first launch with zero sign-in walls. |
+| 05 | P0 | Crashes, Stability & Performance | **PENDING CI** | Static Swift syntax/delimiter checks pass across all 40 Swift files; local `SFSpeechRecognizer` includes thread-safe `NSLock` continuation guard and 15s timeout cancellation. Verify clean Release & Debug build via `macos-build-and-screenshots.yml` + manual smoke test on macOS. |
+| 06 | P1 | Accessibility | **WARN (P1)** | Standard SwiftUI controls/links/toggles carry labels; icon-only buttons (`ContentView` orb/gear, `DashboardView` theme dots, `VocabularyView` trash/delete) can be further enhanced with explicit `.accessibilityLabel`s before declaring VoiceOver Accessibility Nutrition Labels. |
+| 07 | P0/P1 | Health & Wellness Claims | **N/A** | Productivity voice dictation utility; no health, medical, or wellness claims. |
+| 08 | P0/P1 | Permissions, `PrivacyInfo` & Sandbox | **PASS** | `ENABLE_APP_SANDBOX = YES`, `ENABLE_HARDENED_RUNTIME = YES`, `LSApplicationCategoryType = "public.app-category.productivity"`, `PrivacyInfo.xcprivacy` wired in `PBXResourcesBuildPhase` (`NSPrivacyTracking = false`, `UserDefaults` `CA92.1`), `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`, `NSAppleEventsUsageDescription` all set in Debug & Release; zero `tccutil`/`killall` calls. |
+| 09 | P0 | Signing, Packaging & CI | **PASS** | `appstore-macos.yml` archives unsigned (`CODE_SIGNING_ALLOWED=NO`) on `macos-15`, ad-hoc signs with entitlements, and signs at export via ASC API key. Version strictly bumped to `2.2.20` (`CURRENT_PROJECT_VERSION = 3`). `origin/main` (`144d19e`) untouched. |
+| 10 | P1 | Fresh Screenshots & Store Media | **READY FOR CI** | `#if DEBUG` `--render-screenshots` runner in `CosmoWhisperApp.swift` + `scripts/verify_mas_screenshots.py` + `macos-build-and-screenshots.yml` generate and validate all 6 shots at exact `2880×1800` 24-bit RGB (no alpha). Run workflow & inspect artifacts before ASC upload. |
+| 11 | P0/P1 | Metadata & Minimum Functionality | **PASS** | Sidebar (`Overview`, `Spells`, `Premium`, `Subscription`, `Intelligence`, `Vocabulary`, `Narration`, `Settings`) has zero removed/stub tabs (`Library` removed in `4df3722`). Native `WindowGroup` + menu bar + floating HUD + StoreKit 2 + local Speech Recognition. |
+| 12 | P0 | Payments, Subscriptions & Restore | **PASS** | StoreKit 2 only (`StoreManager.swift`, `com.cosmowhisper.personal.monthly`), localized `product.displayPrice` in Release, `Transaction.updates` listener + revocation sync (`revocationDate == nil`), `Restore Purchases`, `Manage Subscription`, auto-renewal disclosure, Privacy Policy, Support, and Apple Standard EULA links. Zero Stripe/PayPal/external payment links. |
+| 13 | P1 | Age Ratings & Age Assurance | **MANUAL ASC** | Confirm `4+` age rating questionnaire in App Store Connect (no UGC, no adult/violent content, no unfettered browser inside app). |
+| 14 | P0/P1 | Countries & EU DSA Compliance | **MANUAL ASC** | Verify EU Digital Services Act (DSA) Trader / Non-Trader status is completed in App Store Connect before shipping to EU storefronts. |
+| 15 | P0/P1 | Export Compliance & Encryption | **PASS (NOTE)** | `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` set in Debug & Release (`project.pbxproj`). Uses only standard Apple OS encryption (`CryptoKit` AES-GCM for optional local `.cvault` settings backup + `URLSession` HTTPS/TLS). See Section 8.2. |
+| 16 | P1 | Reviewer Notes | **PASS** | Draft reviewer notes included in Section 8.4 below (no-account flow, on-device speech recognition, Dictation Test box without Accessibility, StoreKit Sandbox restore). |
+| 17 | P0 | E2E Testing (Free/Paid/Fallback) | **PENDING MAC** | Local dictation path (`SFSpeechRecognizer` + mic/speech denied error handling) and StoreKit 2 restore/revocation wired cleanly in code; run quick Free + StoreKit Sandbox E2E check on macOS before submitting `2.2.20`. |
+| 18 | P0 | Secrets & Hidden Features Scan | **PASS** | Zero hardcoded API keys, tokens, passwords, or unlock codes (`10810` removed) in `CosmoWhisper-Mac/CosmoWhisper/`. Redacted secret scan passed with 0 hits in app source. *(Note: legacy `.github/workflows/appstore-submit.yml` from older branch history is not triggered and should remain unused in favor of `appstore-macos.yml`.)* |
+
+### 8.2 Export Compliance Rationale (`ITSAppUsesNonExemptEncryption`)
+- **Setting:** `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in both `Debug` and `Release` target build configurations (`CosmoWhisper-Mac/CosmoWhisper.xcodeproj/project.pbxproj`).
+- **Basis:** CosmoWhisper bundles **zero** custom or third-party cryptographic libraries. All cryptography uses built-in macOS system frameworks only:
+  1. Standard HTTPS/TLS via `URLSession` / `StoreKit`.
+  2. Apple `CryptoKit` (`AES.GCM` + `SHA256`) in `VaultManager.swift` strictly for user-initiated local settings backup/restore (`.cvault` file).
+- **App Store Connect Verification:** Because `ITSAppUsesNonExemptEncryption` is explicitly declared in the generated `Info.plist`, App Store Connect clears the "Missing Compliance" warning automatically on upload. If an App Store Connect export compliance prompt still appears for a future build, confirm **"Uses standard encryption provided by Apple's operating system only"** (no custom/proprietary crypto; no CCATS required).
+
+### 8.3 Local Dictation Integration (`AIService.swift` + `AudioRecorder.swift`)
+- When no cloud API key is stored in Keychain (100% of Mac App Store installs), `AIService` now:
+  - Skips any unauthenticated startup network request in `warmUp()`.
+  - Routes `transcribe(fileURL:)` directly to Apple's on-device `SFSpeechRecognizer` (`SFSpeechURLRecognitionRequest`, `taskHint = .dictation`, `requiresOnDeviceRecognition = true` when supported, `addsPunctuation = true` on macOS 13+, `contextualStrings` seeded from the user's `VocabularyView` hints, `NSLock`-protected continuation with 15-second timeout cancellation).
+  - Performs local text cleanup in `process(text:)` (`literal`, `concise`, `balanced`, `detailed`) with zero external network calls.
+  - Declares `INFOPLIST_KEY_NSSpeechRecognitionUsageDescription` in both Debug and Release builds.
+
+### 8.4 App Store Connect Reviewer Notes (Copy-Paste for `2.2.20`)
+> **No account or sign-in required.**
+> 1. Launch CosmoWhisper — the main dashboard opens directly with a built-in **Dictation Test** text box on the **Overview** screen.
+> 2. Grant **Microphone** and **Speech Recognition** permissions when prompted to dictate locally on-device (no API key or external account needed).
+> 3. **Accessibility** and **Automation** permissions are optional: they enable global push-to-talk (Right Option) and auto-pasting into other apps. Without them, dictation works inside the Overview **Dictation Test** box with the **Copy Test Text** button.
+> 4. **StoreKit 2 Subscription (`com.cosmowhisper.personal.monthly`):** Open the **Premium** or **Subscription** tab in the sidebar to test Sandbox purchase, **Restore Purchases**, and **Manage Subscription**, along with direct links to Privacy Policy (`https://cosmowhisper.com/privacy-mac`), Support (`https://cosmowhisper.com/support`), and Apple's Standard EULA.
+
+### 8.5 GitHub Actions Verification Steps (No Submission Triggered)
+1. Push branch `fix/mas-update-2.2.20` (automatically triggers `.github/workflows/macos-build-and-screenshots.yml`, or run manually via **Actions → macOS Build & MAS Screenshots (v2.2.20) → Run workflow** on branch `fix/mas-update-2.2.20`).
+2. Confirm all steps pass green: **Static MAS compliance guardrail check**, **Build Release (unsigned)**, **Build Debug (unsigned)**, **Generate fresh 2880x1800 screenshots**, and **Upload verified screenshot artifact**.
+3. Download artifact **`mas-screenshots-2.2.20`** and visually inspect all 6 PNGs (`01_overview_dictation.png` through `06_premium_privacy.png`).
+4. Do **NOT** trigger `appstore-macos.yml` or merge to `main` until `2.2.19 (2)` review completes and Louis explicitly approves shipping `2.2.20 (3)`.

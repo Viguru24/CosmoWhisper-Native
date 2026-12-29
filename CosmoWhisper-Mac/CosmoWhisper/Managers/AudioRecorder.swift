@@ -326,9 +326,9 @@ class AudioRecorder: ObservableObject {
                     return
                 }
                 
-                LogManager.shared.log("AudioRecorder: Uploading...")
+                LogManager.shared.log("AudioRecorder: Transcribing...")
                 
-                // Transcribe
+                // Transcribe (on-device by default in Mac App Store build)
                 let text = try await AIService.shared.transcribe(fileURL: fileURL)
                 
                 // Cleanup Text
