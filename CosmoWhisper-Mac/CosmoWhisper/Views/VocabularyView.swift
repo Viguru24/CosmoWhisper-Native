@@ -82,7 +82,7 @@ struct VocabularyView: View {
                                 )
                             
                             if transcriptionHints.isEmpty {
-                                Text("e.g. Louis de Souza, Groq API, specialized jargon, family names...")
+                                Text("e.g. CosmoWhisper, SwiftUI, Kubernetes, specialized jargon, project names...")
                                     .font(.system(size: 14))
                                     .foregroundColor(.white.opacity(0.2))
                                     .padding(16)
@@ -90,7 +90,7 @@ struct VocabularyView: View {
                             }
                         }
                         
-                        Text("List terms separated by commas. These are sent directly to the AI for better recognition.")
+                        Text("List terms separated by commas to improve recognition of names, acronyms, and specialized terms.")
                             .font(.system(size: 12))
                             .foregroundColor(.secondary.opacity(0.8))
                     }

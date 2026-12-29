@@ -4,10 +4,18 @@ import AppKit
 struct DashboardView: View {
     @State private var isAccessibilityTrusted = false
     @State private var selectedTab = "dashboard"
+    var screenshotDemoMode: Bool = false
     @ObservedObject var theme = ThemeManager.shared
     @ObservedObject var context = ContextManager.shared
+    @ObservedObject private var store = StoreManager.shared
     @AppStorage("isSidebarCollapsed") private var isSidebarCollapsed = false
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+
+    init(initialTab: String = "dashboard", screenshotDemoMode: Bool = false) {
+        _selectedTab = State(initialValue: initialTab)
+        _isAccessibilityTrusted = State(initialValue: screenshotDemoMode)
+        self.screenshotDemoMode = screenshotDemoMode
+    }
 
     
     let contentBackground = Color(red: 10/255, green: 14/255, blue: 24/255)
@@ -73,7 +81,13 @@ struct DashboardView: View {
             }
             .frame(width: isSidebarCollapsed ? 80 : 250)
             .padding(.vertical, 24)
-            .background(VisualEffectView(material: .sidebar, blendingMode: .behindWindow))
+            .background {
+                if screenshotDemoMode {
+                    Color(red: 14/255, green: 19/255, blue: 32/255)
+                } else {
+                    VisualEffectView(material: .sidebar, blendingMode: .behindWindow)
+                }
+            }
             
             // MARK: - Main Content
             ZStack {
@@ -82,16 +96,21 @@ struct DashboardView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 32) {
                         switch selectedTab {
-                        case "dashboard": OverviewView(isAccessibilityTrusted: $isAccessibilityTrusted).transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                        case "dashboard": OverviewView(
+                            isAccessibilityTrusted: $isAccessibilityTrusted,
+                            initialDemoText: screenshotDemoMode ? "Quarterly product roadmap review: ship native macOS dictation updates, streamline voice workflows, and keep every draft effortless." : ""
+                        ).transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                         case "history": HistoryView().transition(.opacity.combined(with: .scale(scale: 0.98)))
                         case "commands": CommandsView().transition(.opacity.combined(with: .scale(scale: 0.95)))
                         case "vocab": VocabularyView().transition(.move(edge: .trailing).combined(with: .opacity))
-                        case "narration": NarrationView().transition(.opacity)
+                        case "narration": NarrationView(
+                            initialDemoText: screenshotDemoMode ? "Welcome to CosmoWhisper for Mac. Highlight any paragraph and say 'Read This' to listen hands-free with natural macOS voices." : nil
+                        ).transition(.opacity)
                         case "intelligence": IntelligenceView().transition(.scale.combined(with: .opacity))
-                        case "settings": SettingsView(isAccessibilityTrusted: $isAccessibilityTrusted).transition(.move(edge: .leading).combined(with: .opacity))
+                        case "settings": SettingsView(isAccessibilityTrusted: $isAccessibilityTrusted, screenshotDemoMode: screenshotDemoMode).transition(.move(edge: .leading).combined(with: .opacity))
                         case "language": LanguageView().transition(.opacity)
                         case "account": AccountView().transition(.opacity)
-                        case "premium": PaywallView().transition(.opacity)
+                        case "premium": PaywallView(screenshotDemoMode: screenshotDemoMode).transition(.opacity)
                         default: Text("Coming Soon")
                         }
                     }
@@ -104,7 +123,7 @@ struct DashboardView: View {
             }
             }
             
-            if !hasCompletedOnboarding {
+            if !hasCompletedOnboarding && !screenshotDemoMode {
                 WelcomeView()
                     .transition(.opacity.combined(with: .scale))
                     .zIndex(100)
@@ -115,12 +134,16 @@ struct DashboardView: View {
         .frame(minWidth: 1000, minHeight: 700)
         .preferredColorScheme(.dark)
         .onAppear {
-            isAccessibilityTrusted = AXIsProcessTrusted()
+            if !screenshotDemoMode {
+                isAccessibilityTrusted = AXIsProcessTrusted()
+            }
         }
         .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
-            let trusted = AXIsProcessTrusted()
-            if trusted != isAccessibilityTrusted {
-                isAccessibilityTrusted = trusted
+            if !screenshotDemoMode {
+                let trusted = AXIsProcessTrusted()
+                if trusted != isAccessibilityTrusted {
+                    isAccessibilityTrusted = trusted
+                }
             }
         }
     }
@@ -176,7 +199,7 @@ struct DashboardView: View {
                             .foregroundColor(.white.opacity(0.4))
                     }
                     
-                    Text("PRO EDITION")
+                    Text(store.isPremium ? "PRO EDITION" : "FREE EDITION")
                         .font(.system(size: 9, weight: .black))
                         .foregroundColor(theme.currentTheme.accent.opacity(0.7))
                         .tracking(2)

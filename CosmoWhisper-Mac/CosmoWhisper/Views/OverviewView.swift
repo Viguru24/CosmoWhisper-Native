@@ -5,6 +5,7 @@ struct OverviewView: View {
     @ObservedObject var recorder = AudioRecorder.shared
     @ObservedObject var inputController = InputController.shared
     @Binding var isAccessibilityTrusted: Bool
+    var initialDemoText: String = ""
     @AppStorage("showHints") private var showHints = true
     @State private var recentItems: [TranscriptionItem] = []
     @State private var dictationTestText = ""
@@ -80,12 +81,12 @@ struct OverviewView: View {
                             Text("⚠️ macOS is blocking global hotkeys")
                                 .font(.headline)
                                 .foregroundColor(.orange)
-                            Text("If you've granted access but it still doesn't work, macOS might be 'ghosting' the permission. This is common after app updates.")
+                            Text("Open System Settings → Privacy & Security → Accessibility and enable CosmoWhisper to use global hotkeys.")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                             
-                            Button(action: deepResetPermissions) {
-                                Label("Self-Repair System Permissions", systemImage: "wrench.and.screwdriver.fill")
+                            Button(action: { InputController.shared.openPrivacySettings() }) {
+                                Label("Open Privacy Settings", systemImage: "gearshape.fill")
                                     .font(.system(size: 13, weight: .bold))
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 8)
@@ -110,8 +111,8 @@ struct OverviewView: View {
                             
                             Divider().frame(height: 12).opacity(0.2)
                             
-                            Button(action: deepResetPermissions) {
-                                Label("Reset All Permissions", systemImage: "trash.fill")
+                            Button(action: { InputController.shared.openPrivacySettings() }) {
+                                Label("Privacy Settings", systemImage: "lock.shield")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -213,6 +214,11 @@ struct OverviewView: View {
             }
             */
         }
+        .onAppear {
+            if !initialDemoText.isEmpty && dictationTestText.isEmpty {
+                dictationTestText = initialDemoText
+            }
+        }
     }
     
     private func permissionRow(title: String, description: String, isTrusted: Bool, action: @escaping () -> Void) -> some View {
@@ -239,40 +245,6 @@ struct OverviewView: View {
                         .cornerRadius(6)
                 }
                 .buttonStyle(.plain)
-            }
-        }
-    }
-    
-    private func deepResetPermissions() {
-        LogManager.shared.log("UI: DEEP PERMISSION RESET INITIATED")
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.cosmowhisper.CosmoWhisper"
-        
-        Task.detached(priority: .userInitiated) {
-            let task = Process()
-            task.launchPath = "/usr/bin/tccutil"
-            task.arguments = ["reset", "All", bundleID]
-            
-            // Kill System Events to clear hung states
-            let task3 = Process()
-            task3.launchPath = "/usr/bin/killall"
-            task3.arguments = ["System Events"]
-            
-            do {
-                try task.run()
-                try? task3.run()
-                LogManager.shared.log("UI: Permissions reset triggered. Relaunching...")
-                
-                await MainActor.run {
-                    let url = Bundle.main.bundleURL
-                    let configuration = NSWorkspace.OpenConfiguration()
-                    NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, _ in
-                        DispatchQueue.main.async {
-                            NSApp.terminate(nil)
-                        }
-                    }
-                }
-            } catch {
-                LogManager.shared.log("UI ERROR: Failed to execute reset: \(error.localizedDescription)")
             }
         }
     }

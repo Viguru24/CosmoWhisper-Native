@@ -30,7 +30,7 @@ struct LanguageView: View {
                     }
                     
                     if primaryLanguage == "en-GB" {
-                        Text("Groq will prioritize British spelling (e.g. 'Colour', 'Organise').")
+                        Text("CosmoWhisper will prioritize British spelling (e.g. 'Colour', 'Organise').")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

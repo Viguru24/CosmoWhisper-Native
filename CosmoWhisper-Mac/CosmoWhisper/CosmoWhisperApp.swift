@@ -27,6 +27,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItem: NSStatusItem?
     
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        if let flagIndex = CommandLine.arguments.firstIndex(of: "--render-screenshots"),
+           flagIndex + 1 < CommandLine.arguments.count {
+            let outputDir = CommandLine.arguments[flagIndex + 1]
+            NSApp.setActivationPolicy(.regular)
+            ScreenshotCaptureRunner.renderAll(to: outputDir)
+            return
+        }
+        #endif
         NSApp.setActivationPolicy(.regular)
         setupMenuBar()
         WindowManager.shared.setup(recorder: AudioRecorder.shared)
@@ -83,25 +92,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(infoItem)
         menu.addItem(NSMenuItem.separator())
         
-        let modelMenu = NSMenu()
-        let currentModel = UserDefaults.standard.string(forKey: "aiModel") ?? "llama-3.3-70b-versatile"
-        let models = [
-            ("Llama 3.3 70B", "llama-3.3-70b-versatile"),
-            ("Llama 3.1 8B", "llama-3.1-8b-instant"),
-            ("Mixtral 8x7B", "mixtral-8x7b-32768")
+        let styleMenu = NSMenu()
+        let currentStyle = UserDefaults.standard.string(forKey: "aiPersonality") ?? "balanced"
+        let styles = [
+            ("All Raw", "literal"),
+            ("Straight Talk", "concise"),
+            ("The Sweet Spot", "balanced"),
+            ("Storyteller", "detailed")
         ]
         
-        for (name, tag) in models {
-            let item = NSMenuItem(title: name, action: #selector(changeModel(_:)), keyEquivalent: "")
+        for (name, tag) in styles {
+            let item = NSMenuItem(title: name, action: #selector(changeWritingStyle(_:)), keyEquivalent: "")
             item.representedObject = tag
-            item.state = (currentModel == tag) ? .on : .off
+            item.state = (currentStyle == tag) ? .on : .off
             item.target = self
-            modelMenu.addItem(item)
+            styleMenu.addItem(item)
         }
         
-        let modelSelectionItem = NSMenuItem(title: "AI Model", action: nil, keyEquivalent: "")
-        modelSelectionItem.submenu = modelMenu
-        menu.addItem(modelSelectionItem)
+        let styleSelectionItem = NSMenuItem(title: "Writing Style", action: nil, keyEquivalent: "")
+        styleSelectionItem.submenu = styleMenu
+        menu.addItem(styleSelectionItem)
         menu.addItem(NSMenuItem.separator())
         
         menu.addItem(NSMenuItem(title: "Open Dashboard", action: #selector(openSettings), keyEquivalent: ","))
@@ -112,9 +122,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.menu = menu
     }
     
-    @objc func changeModel(_ sender: NSMenuItem) {
-        if let modelTag = sender.representedObject as? String {
-            UserDefaults.standard.set(modelTag, forKey: "aiModel")
+    @objc func changeWritingStyle(_ sender: NSMenuItem) {
+        if let styleTag = sender.representedObject as? String {
+            UserDefaults.standard.set(styleTag, forKey: "aiPersonality")
             setupMenuBar()
         }
     }
@@ -154,3 +164,114 @@ struct VisualEffectView: NSViewRepresentable {
         nsView.blendingMode = blendingMode
     }
 }
+
+#if DEBUG
+@MainActor
+private enum ScreenshotCaptureRunner {
+    static func renderAll(to outputDir: String) {
+        let fm = FileManager.default
+        let outURL = URL(fileURLWithPath: outputDir, isDirectory: true)
+        try? fm.createDirectory(at: outURL, withIntermediateDirectories: true)
+
+        seedDemoDefaults()
+        InputController.shared.isAutomationTrusted = true
+
+        let screens: [(tab: String, filename: String)] = [
+            ("dashboard", "01_overview_dictation.png"),
+            ("commands", "02_magic_spells.png"),
+            ("vocab", "03_vocabulary_corrections.png"),
+            ("settings", "04_settings_shortcuts.png"),
+            ("narration", "05_narration_and_themes.png"),
+            ("premium", "06_premium_privacy.png")
+        ]
+
+        let logicalSize = NSSize(width: 1440, height: 900)
+
+        for screen in screens {
+            let rootView = DashboardView(initialTab: screen.tab, screenshotDemoMode: true)
+                .environmentObject(StoreManager.shared)
+                .frame(width: logicalSize.width, height: logicalSize.height)
+                .preferredColorScheme(.dark)
+
+            let hostingView = NSHostingView(rootView: rootView)
+            hostingView.frame = NSRect(origin: .zero, size: logicalSize)
+
+            let window = NSWindow(
+                contentRect: NSRect(origin: .zero, size: logicalSize),
+                styleMask: [.borderless],
+                backing: .buffered,
+                defer: false
+            )
+            window.appearance = NSAppearance(named: .darkAqua)
+            window.backgroundColor = NSColor(calibratedRed: 10.0 / 255.0, green: 14.0 / 255.0, blue: 24.0 / 255.0, alpha: 1.0)
+            window.contentView = hostingView
+            window.orderBack(nil)
+
+            RunLoop.main.run(until: Date().addingTimeInterval(0.75))
+            hostingView.layoutSubtreeIfNeeded()
+            hostingView.displayIfNeeded()
+
+            guard let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil,
+                pixelsWide: 2880,
+                pixelsHigh: 1800,
+                bitsPerSample: 8,
+                samplesPerPixel: 4,
+                hasAlpha: true,
+                isPlanar: false,
+                colorSpaceName: .deviceRGB,
+                bytesPerRow: 0,
+                bitsPerPixel: 0
+            ) else {
+                fputs("ERROR: Failed to allocate bitmap rep for \(screen.filename)\n", stderr)
+                window.close()
+                exit(1)
+            }
+            rep.size = logicalSize
+            hostingView.cacheDisplay(in: hostingView.bounds, to: rep)
+
+            guard let pngData = rep.representation(using: .png, properties: [:]) else {
+                fputs("ERROR: Failed to encode PNG for \(screen.filename)\n", stderr)
+                window.close()
+                exit(1)
+            }
+
+            let fileURL = outURL.appendingPathComponent(screen.filename)
+            do {
+                try pngData.write(to: fileURL)
+                print("CAPTURED \(screen.filename) (\(pngData.count) bytes)")
+            } catch {
+                fputs("ERROR: Failed to write \(fileURL.path): \(error)\n", stderr)
+                window.close()
+                exit(1)
+            }
+
+            window.close()
+        }
+
+        exit(0)
+    }
+
+    private static func seedDemoDefaults() {
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: "final_release_v1")
+        defaults.set(true, forKey: "hasCompletedOnboarding")
+        defaults.set(false, forKey: "showHints")
+        defaults.set(false, forKey: "isSidebarCollapsed")
+        defaults.set(142, forKey: "transcriptionCount")
+        defaults.set("Cosmos", forKey: "selectedTheme")
+        defaults.set(0.65, forKey: "micSensitivity")
+        defaults.set(true, forKey: "restoreClipboard")
+        defaults.set("CosmoWhisper, SwiftUI, StoreKit, macOS, Q4 Roadmap, Kubernetes", forKey: "customVocabulary")
+
+        let demoReplacements: [ReplacementItem] = [
+            ReplacementItem(trigger: "my email", value: "hello@cosmowhisper.com"),
+            ReplacementItem(trigger: "meeting link", value: "https://meet.example.com/standup"),
+            ReplacementItem(trigger: "sign off", value: "Best regards,\nAlex Morgan")
+        ]
+        if let encoded = try? JSONEncoder().encode(demoReplacements) {
+            defaults.set(encoded, forKey: "replacementsJSON_v3")
+        }
+    }
+}
+#endif

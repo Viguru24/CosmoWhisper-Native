@@ -3,6 +3,7 @@ import AppKit
 
 struct PaywallView: View {
     @EnvironmentObject private var store: StoreManager
+    var screenshotDemoMode: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -19,7 +20,7 @@ struct PaywallView: View {
                 Button {
                     Task { await store.purchase() }
                 } label: {
-                    Text(store.product.map { "Subscribe — \($0.displayPrice)/month" } ?? "Subscribe")
+                    Text(store.product.map { "Subscribe — \($0.displayPrice)/month" } ?? (screenshotDemoMode ? "Subscribe — $4.99/month" : "Subscribe"))
                         .fontWeight(.bold)
                         .frame(maxWidth: 360)
                         .padding(.vertical, 12)
@@ -47,11 +48,19 @@ struct PaywallView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
 
-            Link("Apple Standard EULA", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                .font(.caption)
+            HStack(spacing: 16) {
+                Link("Privacy Policy", destination: URL(string: "https://cosmowhisper.com/privacy-mac")!)
+                Link("Support", destination: URL(string: "https://cosmowhisper.com/support")!)
+                Link("Apple Standard EULA", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+            }
+            .font(.caption)
             Spacer()
         }
         .padding(32)
-        .task { await store.load() }
+        .task {
+            if !screenshotDemoMode {
+                await store.load()
+            }
+        }
     }
 }

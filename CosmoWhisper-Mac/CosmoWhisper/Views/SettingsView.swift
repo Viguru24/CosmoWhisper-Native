@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage("widgetOpacity") private var widgetOpacity = 0.8
     @State private var isCalibrating = false
     @Binding var isAccessibilityTrusted: Bool
+    var screenshotDemoMode: Bool = false
     @State private var isPulsing = false
     
     // Vault State
@@ -132,7 +133,7 @@ struct SettingsView: View {
         }
         .onAppear { 
             isPulsing = true 
-            if !recorder.isRecording { recorder.startPreview() }
+            if !screenshotDemoMode && !recorder.isRecording { recorder.startPreview() }
             
             // Sync Launch at Login status with system
             let systemStatus = LaunchManager.shared.isRegistered
@@ -184,7 +185,7 @@ struct SettingsView: View {
                             .font(.subheadline)
                             .fontWeight(.semibold)
                         
-                        Text("If you don't see a prompt, try the 'Hard Reset' below, then restart CosmoWhisper.")
+                        Text("If you don't see a prompt, open Automation settings in System Settings and enable CosmoWhisper.")
                             .font(.caption)
                             .opacity(0.8)
 
@@ -194,11 +195,10 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.borderedProminent)
                             
-                            Button("Hard Reset Permissions") {
-                                inputController.resetPermissions()
+                            Button("Open Automation Settings") {
+                                inputController.openAutomationSettings()
                             }
                             .buttonStyle(.bordered)
-                            .tint(.red)
                         }
                     }
                     .foregroundColor(.red)

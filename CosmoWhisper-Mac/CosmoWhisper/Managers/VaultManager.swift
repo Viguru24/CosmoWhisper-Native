@@ -103,7 +103,7 @@ class VaultManager {
             if let keychain = vault.keychainItems {
                 if let groqKey = keychain["groq_api"], !groqKey.isEmpty {
                     _ = KeychainManager.shared.saveString(groqKey, service: "com.cosmowhisper.api", account: "groq")
-                    LogManager.shared.log("Vault: Restored Groq API Key to Keychain")
+                    LogManager.shared.log("Vault: Restored API credential to Keychain")
                 }
             }
 

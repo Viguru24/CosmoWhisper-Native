@@ -28,7 +28,6 @@ public class CommandController {
     private let legacyWebShortcuts: [String: String] = [
         "google": "https://google.com",
         "github": "https://github.com",
-        "groq": "https://groq.com",
         "chatgpt": "https://chatgpt.com",
         "claude": "https://claude.ai",
         "reddit": "https://reddit.com",

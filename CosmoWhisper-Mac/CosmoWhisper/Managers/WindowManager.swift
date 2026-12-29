@@ -116,7 +116,7 @@ class WindowManager {
             return
         }
         
-        let contentView = DashboardView()
+        let contentView = DashboardView().environmentObject(StoreManager.shared)
         let hostingController = NSHostingController(rootView: contentView)
         
         let window = DashboardWindow(

@@ -694,64 +694,22 @@ class InputController: ObservableObject {
         AXIsProcessTrustedWithOptions(options as CFDictionary)
     }
     
-    func resetPermissions() {
-        LogManager.shared.log("PERMISSIONS: Running forceful TCC reset...")
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.cosmowhisper.CosmoWhisper"
-        
-        Task.detached(priority: .userInitiated) {
-            // 1. Reset Permissions (Core Privacy)
-            let categories = ["Accessibility", "Microphone", "AppleEvents", "ScreenCapture", "All"]
-            for cat in categories {
-                let p = Process()
-                p.launchPath = "/usr/bin/tccutil"
-                p.arguments = ["reset", cat, bundleID]
-                try? p.run()
-                p.waitUntilExit()
-            }
-            
-            // 2. Clear Local State (UserDefaults & Application Support)
-            // This ensures a clean slate for all app-internal logic
-            let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            let appDir = appSupport.appendingPathComponent("CosmoWhisper")
-            try? FileManager.default.removeItem(at: appDir)
-            
-            // Clean Preferences
-            let defaults = UserDefaults.standard
-            let dict = defaults.dictionaryRepresentation()
-            dict.keys.forEach { defaults.removeObject(forKey: $0) }
-            defaults.synchronize()
+    func openPrivacySettings() {
+        LogManager.shared.log("PERMISSIONS: Opening System Settings Accessibility pane.")
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
 
-            // 3. Kill System Events to clear hung states
-            let p4 = Process()
-            p4.launchPath = "/usr/bin/killall"
-            p4.arguments = ["System Events"]
-            p4.launch()
-            p4.waitUntilExit()
-            
-            LogManager.shared.log("PERMISSIONS: TCC Reset complete for \(bundleID). Relaunching...")
-            
-            await MainActor.run {
-                // Try to trigger prompts again (optional, since we are restarting)
-                _ = self.checkAutomationPermission()
-                
-                // --- RELAUNCH LOGIC ---
-                let url = Bundle.main.bundleURL
-                let configuration = NSWorkspace.OpenConfiguration()
-                NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
-                    if let error = error {
-                        LogManager.shared.log("RELAUNCH ERROR: \(error.localizedDescription)")
-                    }
-                    DispatchQueue.main.async {
-                        NSApp.terminate(nil)
-                    }
-                }
-            }
+    func openAutomationSettings() {
+        LogManager.shared.log("PERMISSIONS: Opening System Settings Automation pane.")
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+            NSWorkspace.shared.open(url)
         }
-        
-        // Ensure app actually quits even if wait fails
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            NSApp.terminate(nil)
-        }
+    }
+
+    func resetPermissions() {
+        openPrivacySettings()
     }
     
     private var lastAXTrusted = false

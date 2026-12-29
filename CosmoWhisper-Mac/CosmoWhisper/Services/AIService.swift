@@ -24,7 +24,7 @@ actor AIService {
     
     func warmUp() {
         Task {
-            LogManager.shared.log("AIService: Warming up Groq connection pool...")
+            LogManager.shared.log("AIService: Warming up connection pool...")
             _ = await self.checkConnectivity()
         }
     }

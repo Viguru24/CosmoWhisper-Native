@@ -1,12 +1,7 @@
 import SwiftUI
 
 struct IntelligenceView: View {
-    @State private var groqApiKey = ""
-    @AppStorage("aiModel") private var aiModel = "llama-3.3-70b-versatile"
     @AppStorage("aiPersonality") private var aiPersonality = "balanced"
-    @AppStorage("isApiKeyLocked") private var isApiKeyLocked = true
-    @State private var unlockCode = ""
-    @State private var errorMessage: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -17,10 +12,8 @@ struct IntelligenceView: View {
                 .padding(.bottom, 24)
             
             VStack(alignment: .leading, spacing: 24) {
-                apiServiceProviderSection
-                apiKeySection
+                dictationEngineSection
                 aiPersonalitySection
-
             }
             .padding(24)
             .background(Color(red: 10/255, green: 15/255, blue: 30/255))
@@ -29,132 +22,27 @@ struct IntelligenceView: View {
             
             Spacer()
         }
-        .onAppear {
-            groqApiKey = KeychainManager.shared.readString(service: "com.cosmowhisper.api", account: "groq") ?? ""
-        }
     }
     
-    private var apiServiceProviderSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("AI Service Provider")
-                    .font(.headline)
-                Text("Groq (Free & Fast)")
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.white.opacity(0.05))
-                    .cornerRadius(8)
-            }
+    private var dictationEngineSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Dictation & AI Engine")
+                .font(.headline)
             
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Model Name")
-                    .font(.headline)
-                Text(aiModel)
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.white.opacity(0.05))
-                    .cornerRadius(8)
+            HStack(spacing: 10) {
+                Image(systemName: "lock.shield.fill")
+                    .foregroundColor(.green)
+                Text("CosmoWhisper Private macOS Engine")
+                    .font(.system(size: 14, weight: .semibold))
             }
-        }
-    }
-    
-    private var apiKeySection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: "key.fill")
-                    .font(.caption)
-                Text("Groq API Key")
-                    .font(.headline)
-                
-                if !isApiKeyLocked {
-                    Spacer()
-                    Button(action: { isApiKeyLocked = true }) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "lock.fill")
-                            Text("Lock")
-                        }
-                        .font(.caption).bold()
-                        .foregroundColor(.orange)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color.white.opacity(0.05))
+            .cornerRadius(8)
             
-            if isApiKeyLocked {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Locked")
-                            .foregroundColor(.gray)
-                        Image(systemName: "lock.fill")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                        Spacer()
-                    }
-                    .padding(12)
-                    .background(Color.black.opacity(0.3))
-                    .cornerRadius(8)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.1), lineWidth: 1))
-                    
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Enterprise Unlock Code")
-                            .font(.caption).bold()
-                            .foregroundColor(.blue)
-                        
-                        TextField("Enter Enterprise Unlock Code", text: $unlockCode)
-                            .textFieldStyle(PlainTextFieldStyle())
-                            .padding(10)
-                            .background(Color.white.opacity(0.05))
-                            .cornerRadius(6)
-                            .onChange(of: unlockCode) { newValue in
-                                if newValue == "10810" {
-                                    isApiKeyLocked = false
-                                    unlockCode = ""
-                                }
-                            }
-                        
-                        Text("Need a code? Contact enterprise support.")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack(spacing: 6) {
-                        Image(systemName: "exclamationmark.circle")
-                            .foregroundColor(.yellow)
-                        Text("Custom API Keys are restricted to Enterprise Tier")
-                            .foregroundColor(.yellow)
-                            .font(.caption)
-                    }
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField("Enter your Groq API Key", text: $groqApiKey)
-                        .textFieldStyle(PlainTextFieldStyle())
-                        .padding(12)
-                        .background(Color.blue.opacity(0.1))
-                        .cornerRadius(8)
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.blue.opacity(0.3), lineWidth: 1))
-                        .onChange(of: groqApiKey) { newValue in
-                            let success = KeychainManager.shared.saveString(newValue, service: "com.cosmowhisper.api", account: "groq")
-                            if !success {
-                                self.errorMessage = "Failed to save to Keychain"
-                            } else {
-                                self.errorMessage = nil
-                            }
-                        }
-                    
-                    if let error = errorMessage {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundColor(.red)
-                    } else {
-                        Text("API Key Unlocked. Changes save automatically.")
-                            .font(.caption)
-                            .foregroundColor(.green)
-                    }
-                }
-            }
+            Text("No account, no external API keys, and no third-party sign-in required. Choose how CosmoWhisper polishes your dictated text below.")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
         }
     }
     
@@ -163,7 +51,7 @@ struct IntelligenceView: View {
             HStack {
                 Image(systemName: "message.fill")
                     .font(.caption)
-                Text("Vibe Check (Personality Settings)")
+                Text("Writing Style (Vibe Check)")
                     .font(.headline)
             }
             

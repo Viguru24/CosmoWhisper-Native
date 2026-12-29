@@ -2,6 +2,8 @@ import SwiftUI
 import AppKit
 
 struct NarrationView: View {
+    var initialDemoText: String? = nil
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Narration")
@@ -10,7 +12,7 @@ struct NarrationView: View {
                 .foregroundColor(.secondary)
                 .padding(.bottom, 24)
             
-            SpeechPlayground()
+            SpeechPlayground(initialDemoText: initialDemoText)
             
             Spacer()
         }
@@ -20,6 +22,7 @@ struct NarrationView: View {
 import AVFoundation
 
 struct SpeechPlayground: View {
+    var initialDemoText: String? = nil
     @State private var synthesizer = AVSpeechSynthesizer()
     @State private var voices: [VoiceOption] = []
     
@@ -27,7 +30,7 @@ struct SpeechPlayground: View {
     @AppStorage("narrationRate") private var speechRate: Double = 0.5 // AV uses 0.0-1.0
     @AppStorage("narrationPitch") private var speechPitch: Double = 1.0 // AV uses 0.5-2.0
     
-    @State private var testText = "Hello! I am your new Cosmo Whisperer assistant. How does my voice sound?"
+    @State private var testText = "Hello! I am your CosmoWhisper assistant. How does my voice sound?"
     @State private var isSpeaking = false
     
     var body: some View {
@@ -92,7 +95,12 @@ struct SpeechPlayground: View {
                  }
              }
         }
-        .onAppear(perform: loadVoices)
+        .onAppear {
+            if let demo = initialDemoText, !demo.isEmpty {
+                testText = demo
+            }
+            loadVoices()
+        }
         .onReceive(Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()) { _ in
             isSpeaking = synthesizer.isSpeaking
         }

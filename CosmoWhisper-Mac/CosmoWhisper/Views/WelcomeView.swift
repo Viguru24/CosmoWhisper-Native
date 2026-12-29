@@ -16,7 +16,7 @@ struct WelcomeView: View {
     let items = [
         OnboardingItem(
             title: "Ultra-Fast Transcription",
-            subtitle: "Talk, don't type. Convert your thoughts to text instantly with near-perfect accuracy using Groq-powered AI.",
+            subtitle: "Talk, don't type. Convert your thoughts to text instantly with near-perfect accuracy using fast, private macOS AI.",
             icon: "waveform.circle.fill",
             color: Color.blue
         ),

@@ -24,6 +24,15 @@ struct AccountView: View {
                     }
                 }
             }
+
+            Divider().opacity(0.1)
+
+            HStack(spacing: 16) {
+                Link("Privacy Policy", destination: URL(string: "https://cosmowhisper.com/privacy-mac")!)
+                Link("Support", destination: URL(string: "https://cosmowhisper.com/support")!)
+                Link("Apple Standard EULA", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+            }
+            .font(.caption)
             Spacer()
         }
         .padding(32)
