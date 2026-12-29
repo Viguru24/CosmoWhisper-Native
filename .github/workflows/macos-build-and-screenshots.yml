@@ -1,0 +1,88 @@
+name: macOS Build & MAS Screenshots (v2.2.20)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fix/mas-update-*'
+
+jobs:
+  build-and-screenshot:
+    name: Compliance Check, Build & Capture 2880x1800 Screenshots
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.app/Contents/Developer || sudo xcode-select -s $(ls -d /Applications/Xcode*.app | sort -V | tail -1)/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Static MAS compliance guardrail check
+        run: |
+          set -euo pipefail
+          TARGETS=(
+            "CosmoWhisper-Mac/CosmoWhisper/Views"
+            "CosmoWhisper-Mac/CosmoWhisper/Managers/InputController.swift"
+            "CosmoWhisper-Mac/CosmoWhisper/CosmoWhisperApp.swift"
+          )
+
+          for pattern in "tccutil" "killall" "PowerShell" "10810" "Cosmo Whisperer" "Louis de Souza" "Enterprise Unlock Code" "Groq"; do
+            if grep -rnI "$pattern" "${TARGETS[@]}"; then
+              echo "FAIL: Forbidden pattern found: $pattern" >&2
+              exit 1
+            fi
+          done
+
+          for file in \
+            "CosmoWhisper-Mac/CosmoWhisper/Views/PaywallView.swift" \
+            "CosmoWhisper-Mac/CosmoWhisper/Views/AccountView.swift"; do
+            grep -q "https://cosmowhisper.com/privacy-mac" "$file" || { echo "FAIL: Missing privacy-mac link in $file" >&2; exit 1; }
+            grep -q "https://cosmowhisper.com/support" "$file" || { echo "FAIL: Missing support link in $file" >&2; exit 1; }
+          done
+
+          PBX="CosmoWhisper-Mac/CosmoWhisper.xcodeproj/project.pbxproj"
+          test "$(grep -c 'MARKETING_VERSION = 2.2.20;' "$PBX")" -eq 2 || { echo "FAIL: Expected MARKETING_VERSION = 2.2.20 twice" >&2; exit 1; }
+          test "$(grep -c 'CURRENT_PROJECT_VERSION = 3;' "$PBX")" -eq 2 || { echo "FAIL: Expected CURRENT_PROJECT_VERSION = 3 twice" >&2; exit 1; }
+          echo "PASS: Static compliance checks passed."
+
+      - name: Build Release (unsigned)
+        run: >-
+          xcodebuild
+          -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj
+          -scheme CosmoWhisper
+          -destination 'platform=macOS'
+          -configuration Release
+          CODE_SIGNING_ALLOWED=NO
+          build
+
+      - name: Build Debug (unsigned)
+        run: >-
+          xcodebuild
+          -project CosmoWhisper-Mac/CosmoWhisper.xcodeproj
+          -scheme CosmoWhisper
+          -destination 'platform=macOS'
+          -configuration Debug
+          -derivedDataPath build/DerivedData
+          CODE_SIGNING_ALLOWED=NO
+          build
+
+      - name: Generate fresh 2880x1800 screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mas-screenshots/raw" "$RUNNER_TEMP/mas-screenshots/final"
+          build/DerivedData/Build/Products/Debug/CosmoWhisper.app/Contents/MacOS/CosmoWhisper \
+            --render-screenshots "$RUNNER_TEMP/mas-screenshots/raw"
+          python3 -m pip install --quiet Pillow
+          python3 scripts/verify_mas_screenshots.py \
+            "$RUNNER_TEMP/mas-screenshots/raw" \
+            "$RUNNER_TEMP/mas-screenshots/final"
+
+      - name: Upload verified screenshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mas-screenshots-2.2.20
+          path: ${{ runner.temp }}/mas-screenshots/final/*.png
